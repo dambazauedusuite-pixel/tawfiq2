@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Receipts · Al-Tawfiq Academy</title><link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Great+Vibes&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/print.css"><link rel="stylesheet" href="css/pages/receipts.css">
+</head>
+<body>
+<div class="boot"><img src="assets/logo.png" alt="Loading"></div>
+<div id="page-content">
+
+<div class="page-head"><div><h2>Receipts</h2><p>Issue, find and reprint payment receipts.</p></div></div>
+<div class="split">
+  <div class="card"><h3><i class="fas fa-file-invoice"></i> New receipt</h3>
+    <form id="receipt-form" class="form-grid">
+      <div class="field "><label>Session</label><select class="select" id="receipt-session" ></select></div><div class="field "><label>Class</label><select class="select" id="receipt-class" ></select></div><div class="field "><label>Student</label><select class="select" id="receipt-student" ></select></div>
+      <div class="field "><label>Payment for</label><input class="input" id="receipt-purpose" placeholder="e.g. School fees" required></div>
+      <div class="form-grid cols-2"><div class="field "><label>Amount (₦)</label><input class="input" type="number" min="0" inputmode="decimal" id="receipt-amount" required></div><div class="field "><label>Date</label><input class="input" type="date" id="receipt-date" required></div></div>
+      <button class="btn btn-primary" type="submit"><i class="fas fa-print"></i> Save &amp; print</button></form></div>
+  <div class="stack">
+    <div class="card"><h3><i class="fas fa-shield-check"></i> Validate a receipt</h3><div class="inline"><input class="input" id="validate-no" placeholder="Receipt no, e.g. AT-2612-4821"><button class="btn btn-primary" id="validate-btn">Check</button></div><div id="validate-out" class="hide"></div></div>
+    <div class="card flush"><div class="toolbar"><div class="field "><label>Search history</label><input class="input" id="history-search" placeholder="Name, number or purpose…"></div></div>
+      <div class="table-wrap scroll-y"><table class="tbl table-cards"><thead><tr><th>No.</th><th>Student</th><th>Amount</th><th>Date</th><th class="end">Actions</th></tr></thead><tbody id="history-body"></tbody></table></div></div>
+  </div>
+</div>
+</div>
+<script type="module" src="js/pages/receipts.js"></script>
+</body></html>

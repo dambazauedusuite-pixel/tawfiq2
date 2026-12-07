@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>Console</title><link rel="icon" href="../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="../css/base.css"><link rel="stylesheet" href="../css/app.css"><link rel="stylesheet" href="css/platform.css">
+</head>
+<body class="pl-login">
+<main class="pl-card">
+  <div class="pl-logo"><img src="../assets/logo.png" alt=""><div><b>Platform</b><small>Console</small></div></div>
+  <span class="plat-tag"><i class="fas fa-shield-halved"></i> Administrators only</span>
+  <h1>Sign in</h1><p class="lead">Use your platform administrator email and password.</p>
+  <form id="form" novalidate onsubmit="return false">
+    <div id="msg" class="msg hide" role="alert"></div>
+    <div class="field"><label for="email">Email</label><input class="input" id="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+    <div class="field"><label for="password">Password</label><div class="pw"><input class="input" id="password" type="password" autocomplete="current-password" required><button type="button" id="toggle-pw" aria-label="Show password"><i class="fas fa-eye"></i></button></div></div>
+    <button class="btn btn-primary btn-block" id="submit" type="submit">Sign in <i class="fas fa-arrow-right"></i></button>
+    <p class="pl-foot"><button type="button" class="linkbtn" id="forgot">Forgot password?</button></p>
+  </form>
+</main>
+<script type="module" src="js/login.js"></script>
+</body></html>

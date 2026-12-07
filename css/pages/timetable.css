@@ -1,0 +1,12 @@
+.tt-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+#tt-table{width:100%;min-width:820px;border-collapse:collapse;text-align:center}
+#tt-table th{background:var(--blue);color:#fff;padding:0;border:1px solid rgba(255,255,255,.2)}
+#tt-table th.corner{padding:.8rem;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase}
+#tt-table td{border:1px solid var(--line);padding:0}
+#tt-table td.day{background:var(--blue-50)}
+#tt-table input{width:100%;border:0;background:transparent;padding:.8rem .5rem;text-align:center;font-weight:600;min-width:84px}
+#tt-table th input{color:#fff;font-weight:800;font-size:.8rem}
+#tt-table td.day input{color:var(--blue);font-weight:800;text-align:left;padding-left:.9rem}
+#tt-table input:focus{outline:0;background:#fff;box-shadow:inset 0 0 0 2px var(--red);color:var(--ink)}
+#tt-table tbody tr:nth-child(even) td:not(.day){background:var(--cream)}
+.tt-tools{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:1rem}.tt-tools .grow{flex:1}

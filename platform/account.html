@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>Payment account · Console</title><link rel="icon" href="../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="../css/base.css"><link rel="stylesheet" href="../css/app.css"><link rel="stylesheet" href="css/platform.css"><link rel="stylesheet" href="../css/pages/upgrade.css">
+</head>
+<body>
+<div class="boot"><img src="../assets/logo.png" alt="Loading"></div>
+<div id="page-content">
+
+<div class="page-head"><div><h2>Payment account</h2><p>The account number schools see on the Upgrade page.</p></div></div>
+<div class="split even">
+  <div class="card"><h3><i class="fas fa-building-columns"></i> Account details</h3>
+    <form id="acct-form" class="form-grid">
+      <div class="field "><label>Bank name</label><input class="input" id="a-bank" placeholder="e.g. Access Bank" required></div>
+      <div class="field "><label>Account number</label><input class="input" id="a-num" inputmode="numeric" maxlength="20" placeholder="10-digit account number" required></div>
+      <div class="field "><label>Account name</label><input class="input" id="a-name" placeholder="Name on the account" required></div>
+      <div class="field "><label>Instructions for the school (optional)</label><textarea class="textarea input" id="a-note" rows="3" placeholder="e.g. Use your school name as the payment reference, then upload the receipt."></textarea></div>
+      <button class="btn btn-primary" type="submit"><i class="fas fa-floppy-disk"></i> Save account</button></form></div>
+  <div class="card"><h3><i class="fas fa-eye"></i> What the school will see</h3><div id="preview"></div></div>
+</div>
+</div>
+<script type="module" src="js/account.js"></script>
+</body></html>

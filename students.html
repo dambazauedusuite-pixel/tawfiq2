@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Students · Al-Tawfiq Academy</title><link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Great+Vibes&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/print.css"><link rel="stylesheet" href="css/pages/students.css">
+</head>
+<body>
+<div class="boot"><img src="assets/logo.png" alt="Loading"></div>
+<div id="page-content">
+
+<div class="page-head"><div><h2>Student management</h2><p>Add, search, promote and manage every learner.</p></div>
+  <div class="actions"><button class="btn btn-accent" id="open-promote" data-open="promote-modal"><i class="fas fa-arrow-up-right-dots"></i> Promote students</button><button class="btn btn-primary" id="open-promote-all" data-open="promote-all-modal"><i class="fas fa-stairs"></i> Promote all classes</button><button class="btn btn-primary" data-open="add-student-modal"><i class="fas fa-plus"></i> Add student</button></div></div>
+<div class="card flush">
+  <div class="toolbar"><div class="field "><label>Class</label><select class="select" id="filter-class" ></select></div><div class="field "><label>Search</label><input class="input" id="search" placeholder="Search by name…"></div><span class="count-pill" id="count"></span></div>
+  <div class="table-wrap"><table class="tbl table-cards"><thead><tr><th style="width:70px">Photo</th><th>Name</th><th>Class</th><th class="end">Actions</th></tr></thead><tbody id="students-body"></tbody></table></div>
+</div>
+<div class="modal" id="add-student-modal"><div class="modal-card">
+  <div class="modal-head"><h3>Add new student</h3><button class="icon-btn" data-close="add-student-modal" aria-label="Close"><i class="fas fa-xmark"></i></button></div>
+  <form id="create-student-form" class="form-grid">
+    <div class="field "><label>Full name</label><input class="input" id="new-std-name" required></div><div class="field "><label>Class</label><select class="select" id="new-std-class" ></select></div>
+    <div class="form-grid cols-2"><div class="field "><label>Gender</label><select class="select" id="new-std-gender"><option value="">Select…</option><option>Male</option><option>Female</option></select></div><div class="field "><label>Date of birth</label><input class="input" type="date" id="new-std-dob"></div></div>
+    <div class="form-grid cols-2"><div class="field "><label>Parent / guardian</label><input class="input" id="new-std-guardian"></div><div class="field "><label>Guardian phone</label><input class="input" id="new-std-phone" inputmode="tel"></div></div>
+    <div class="field "><label>Home address</label><input class="input" id="new-std-address"></div>
+    <div class="field "><label>Photo (optional)</label><div class="upload"><input type="file" id="new-std-photo" accept="image/*"><p class="hint" style="margin-top:.4rem">Photos are resized automatically.</p></div></div>
+    <div class="modal-foot"><button type="button" class="btn btn-ghost" data-close="add-student-modal">Cancel</button><button class="btn btn-primary" type="submit">Save student</button></div>
+  </form></div></div>
+<div class="modal" id="promote-modal"><div class="modal-card wide">
+  <div class="modal-head"><h3>Promote students</h3><button class="icon-btn" data-close="promote-modal" aria-label="Close"><i class="fas fa-xmark"></i></button></div>
+  <div class="form-grid">
+    <div class="form-grid cols-2"><div class="field "><label>From class</label><select class="select" id="promote-from" ></select></div><div class="field "><label>To class</label><select class="select" id="promote-to" ></select></div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><span class="label">Select students</span><span class="actions"><button type="button" class="btn btn-soft btn-sm" id="pick-all">Select all</button><button type="button" class="btn btn-ghost btn-sm" id="pick-none">Clear</button></span></div>
+    <div class="promote-list"><ul class="list" id="promote-list"></ul></div>
+  </div>
+  <div class="modal-foot"><button class="btn btn-ghost" data-close="promote-modal">Cancel</button><button class="btn btn-accent" id="do-promote">Promote selected</button></div>
+</div></div>
+</div>
+<div class="modal" id="promote-all-modal"><div class="modal-card wide">
+  <div class="modal-head"><h3><i class="fas fa-stairs"></i> Promote all classes at once</h3><button class="icon-btn" data-close="promote-all-modal" aria-label="Close"><i class="fas fa-xmark"></i></button></div>
+  <div class="pa-note"><i class="fas fa-circle-info"></i><span>Every class moves up one step together, for example <b>Primary 1</b> to <b>Primary 2</b>. Check each arrow, change any you need, untick a class to leave it as it is. <b>Print report cards before you promote.</b></span></div>
+  <div id="pa-list" class="pa-list"></div>
+  <div class="pa-sum" id="pa-sum"></div>
+  <div class="modal-foot"><button class="btn btn-ghost" data-close="promote-all-modal">Cancel</button><button class="btn btn-ghost hide" id="pa-undo"><i class="fas fa-rotate-left"></i> Undo last promotion</button><button class="btn btn-accent" id="pa-go"><i class="fas fa-stairs"></i> Promote everyone</button></div>
+</div></div>
+<script type="module" src="js/pages/students.js"></script>
+</body></html>

@@ -1,0 +1,22 @@
+.hello{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem;padding:1.6rem 1.75rem;border-radius:var(--r-lg);color:#fff;position:relative;overflow:hidden;background:linear-gradient(120deg,var(--blue),var(--blue-900))}
+.hello::after{content:"";position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;border:2px dashed rgba(255,255,255,.22);animation:spin 50s linear infinite}
+.hello::before{content:"";position:absolute;right:-40px;bottom:-100px;width:150px;height:150px;border-radius:50%;background:var(--red);opacity:.85}
+.hello>*{position:relative;z-index:1}
+.hello .eyebrow{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;opacity:.75;font-weight:700}
+.hello h2{font-size:clamp(1.5rem,3vw,2.1rem);margin:.3rem 0;text-transform:capitalize}
+.hello p{opacity:.85}
+.hello .btn-ghost{color:#fff;border-color:rgba(255,255,255,.4)}.hello .btn-ghost:hover{background:rgba(255,255,255,.14);color:#fff;border-color:#fff}
+.hello .btn-primary{background:#fff;color:var(--blue);box-shadow:none}
+.dash-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:1.25rem;margin-bottom:1.25rem}
+@media(max-width:960px){.dash-grid{grid-template-columns:1fr}}
+.bar-row{display:grid;grid-template-columns:96px 1fr 34px;align-items:center;gap:.8rem;padding:.4rem 0;font-size:.86rem}
+.bar-row span{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:12px;border-radius:99px;background:var(--blue-50);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--blue-600));transition:width 1s var(--ease)}
+.bar-row:nth-child(even) .bar i{background:linear-gradient(90deg,var(--red),#c53a46)}
+.bar-row b{text-align:right}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem}
+.quick a{display:flex;flex-direction:column;gap:.5rem;padding:1rem;border-radius:var(--r);background:var(--cream);border:1px solid var(--line);color:var(--ink);font-weight:700;transition:.25s var(--ease)}
+.quick a i{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--blue-50);color:var(--blue);transition:.25s}
+.quick a:hover{transform:translateY(-4px) rotate(-.6deg);border-color:var(--blue);box-shadow:var(--shadow)}
+.quick a:hover i{background:var(--blue);color:#fff}

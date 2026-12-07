@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Application Form · Al-Tawfiq Academy</title><link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Great+Vibes&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/print.css"><link rel="stylesheet" href="css/pages/application-settings.css">
+</head>
+<body>
+<div class="boot"><img src="assets/logo.png" alt="Loading"></div>
+<div id="page-content">
+
+<div class="page-head"><div><h2>Application form</h2><p>Open or close admissions, share your link, and design the form parents fill in.</p></div><div class="actions" id="save-bar"><button class="btn btn-primary" id="save-all"><i class="fas fa-floppy-disk"></i> Save changes</button></div></div>
+<div class="card as-empty hide" id="as-empty"><div class="as-ic"><i class="fas fa-link"></i></div><h2>Create your application link</h2><p>Parents will apply online through a link you can share on WhatsApp, posters and your website. You can edit every question afterwards.</p><button class="btn btn-accent" id="create-link"><i class="fas fa-wand-magic-sparkles"></i> Create application link</button></div>
+<div class="hide" id="as-main">
+  <div class="split even">
+    <div class="card as-status" id="as-status"><div class="as-row"><div><small class="label">Applications are</small><h3 id="as-state-t">OPEN</h3><p class="hint" id="as-state-p"></p></div><label class="switch big"><input type="checkbox" id="as-enabled"><span></span></label></div></div>
+    <div class="card"><h3><i class="fas fa-link"></i> Your application link</h3>
+      <div class="linkbox"><code id="lk-main"></code><button class="btn btn-primary btn-sm" id="lk-copy"><i class="fas fa-copy"></i> Copy</button></div>
+      <p class="hint" style="margin:.6rem 0">Works on Firebase Hosting (clean URLs). Also: <a id="lk-alt" target="_blank" rel="noopener"></a></p>
+      <div class="actions"><a class="btn btn-soft btn-sm" id="lk-open" target="_blank" rel="noopener"><i class="fas fa-up-right-from-square"></i> Open</a><a class="btn btn-ghost btn-sm" id="lk-qr" download="application-qr.png"><i class="fas fa-qrcode"></i> Download QR</a></div></div>
+  </div>
+  <div class="card" style="margin:1.25rem 0"><div class="b-head"><h3 style="margin:0"><i class="fas fa-list-check"></i> Form steps &amp; questions</h3><button class="btn btn-soft btn-sm" id="add-step"><i class="fas fa-plus"></i> Add step</button></div><p class="hint" style="margin:.4rem 0 1rem">Parents fill these in one step at a time. Edit, reorder or remove any question. “Needed” ones are required to create the student record.</p><div id="builder"></div></div>
+  <div class="split even">
+    <div class="card"><h3><i class="fas fa-message"></i> Page wording &amp; classes</h3><div class="form-grid">
+      <div class="field "><label>Page title</label><input class="input" id="cf-title"></div><div class="field "><label>Welcome message</label><textarea class="textarea input" id="cf-intro" rows="3"></textarea></div><div class="field "><label>Message when admissions are closed</label><textarea class="textarea input" id="cf-closed" rows="2"></textarea></div>
+      <div class="field"><label>Classes open for application</label><div class="chk-grid" id="cf-classes"></div><p class="hint">Taken from your Classes list (Settings).</p></div></div></div>
+    <div class="card"><h3><i class="fas fa-file-signature"></i> Admission letter details</h3><div class="form-grid">
+      <div class="form-grid cols-2"><div class="field "><label>Session</label><input class="input" id="ls-session" placeholder="e.g. 2027/2028"></div><div class="field "><label>Resumption date</label><input class="input" id="ls-resume" placeholder="e.g. Monday, 11 January 2027"></div></div>
+      <div class="field "><label>What parents should bring (one per line)</label><textarea class="textarea input" id="ls-reqs" rows="5"></textarea></div><div class="field "><label>Fees note (optional)</label><textarea class="textarea input" id="ls-fee" rows="2" placeholder="e.g. Fees are payable at the school bursary before resumption."></textarea></div><div class="field "><label>Extra note (optional)</label><textarea class="textarea input" id="ls-notes" rows="2"></textarea></div>
+      <p class="hint">The principal's name and signature come from Settings → School profile.</p></div></div>
+  </div>
+</div>
+<div class="modal" id="fe-modal"><div class="modal-card">
+  <div class="modal-head"><h3 id="fe-title">Edit question</h3><button class="icon-btn" data-close="fe-modal" aria-label="Close"><i class="fas fa-xmark"></i></button></div>
+  <form id="fe-form" class="form-grid">
+    <div class="field "><label>Question / label</label><input class="input" id="fe-label" required></div>
+    <div class="form-grid cols-2"><div class="field "><label>Answer type</label><select class="select" id="fe-type"></select></div><div class="field "><label>Placeholder (optional)</label><input class="input" id="fe-ph"></div></div>
+    <div class="field hide" id="fe-opts-w"><label>Choices (one per line)</label><textarea class="textarea input" id="fe-opts" rows="4"></textarea></div>
+    <label class="check"><input type="checkbox" id="fe-req"> This question is required</label>
+    <div class="modal-foot"><button type="button" class="btn btn-ghost" data-close="fe-modal">Cancel</button><button class="btn btn-primary" type="submit">Save question</button></div></form></div></div>
+</div>
+<script type="module" src="js/pages/application-settings.js"></script>
+</body></html>

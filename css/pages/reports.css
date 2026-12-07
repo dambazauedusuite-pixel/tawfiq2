@@ -1,0 +1,3 @@
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+.list-head{display:flex;justify-content:space-between;gap:1rem;align-items:center;flex-wrap:wrap;padding:1rem 1.25rem;border-bottom:1px solid var(--line)}
+.list-head h3{margin:0}

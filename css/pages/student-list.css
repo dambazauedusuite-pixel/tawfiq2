@@ -1,0 +1,4 @@
+.chk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.4rem}
+.chk-grid label{display:flex;gap:.5rem;align-items:center;padding:.5rem .75rem;border:1.5px solid var(--line);border-radius:var(--r-sm);cursor:pointer;font-weight:600;font-size:.88rem;transition:.2s}
+.chk-grid label:has(input:checked){border-color:var(--blue);background:var(--blue-50)}.chk-grid input{accent-color:var(--blue)}
+.check{display:flex;align-items:center;gap:.5rem;cursor:pointer;font-weight:600}.check input{accent-color:var(--blue);width:18px;height:18px}

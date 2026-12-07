@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="assets/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><link rel="stylesheet" href="css/base.css"><title>Staff Login · Daruttaufiq Academy</title><link rel="stylesheet" href="css/pages/index.css"></head>
+<body>
+<div class="auth">
+  <aside class="auth-side"><span class="ring r1"></span><span class="ring r2"></span><img class="big-logo" src="assets/logo.png" alt=""><a class="auth-brand" href="home.html"><img src="assets/logo.png" alt="Daruttaufiq logo"><div><strong>Daruttaufiq</strong><span>Academy</span></div></a><div class="auth-pitch"><h2>Welcome back to <em>your school desk.</em></h2><p>Marks, report cards, receipts and timetables, all in one calm place.</p><span class="ar">دار التوفيق الأكاديمية</span></div><div class="auth-tags"><span><i class="fas fa-shield-halved"></i> Secure sign-in</span><span><i class="fas fa-file-lines"></i> A4 report cards</span><span><i class="fas fa-mobile-screen"></i> Works on phones</span></div></aside>
+  <main class="auth-main">
+    <a class="back-home" href="home.html"><i class="fas fa-arrow-left"></i> School website</a>
+    <div class="auth-card">
+      <span class="eyebrow"><i class="fas fa-lock"></i> Staff portal</span>
+      <h1>Sign in</h1>
+      <p class="lead">Use the email and password your administrator set up for you.</p>
+      <form id="login-form" novalidate onsubmit="return false">
+        <div id="msg" class="alert error hide" role="alert"></div>
+        <div class="field"><label for="email">Gmail / email address</label><input class="input" id="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="yourname@gmail.com" required></div>
+        <div class="field"><label for="password">Password</label>
+          <div class="pw"><input class="input" id="password" type="password" autocomplete="current-password" placeholder="••••••••" required><button type="button" id="toggle-pw" aria-label="Show password"><i class="fas fa-eye"></i></button></div></div>
+        <div class="row-between"><label class="check"><input type="checkbox" id="remember" checked> Keep me signed in</label><a href="forgot-password.html"><b>Forgot password?</b></a></div>
+        <button class="btn btn-primary btn-block" id="submit" type="submit">Sign in <i class="fas fa-arrow-right"></i></button>
+      </form>
+      <p class="auth-foot">Need access? Ask the school administrator to add you in Firebase Authentication.</p>
+    </div>
+  </main>
+</div>
+<script>
+  (function(){var m=document.getElementById('msg');function warn(t){m.innerHTML='<i class="fas fa-triangle-exclamation"></i><span>'+t+'</span>';m.classList.remove('hide')}
+  var framed=false;try{framed=window.self!==window.top}catch(e){framed=true}
+  if(framed){warn('This page is running inside a preview/viewer window. Sign-in is usually blocked there. Open it from its real hosted address (Firebase Hosting or http://localhost:8000) in a normal browser tab.');}
+  else if(location.protocol==='file:'){warn('This page was opened as a file. Run it through a web server (for example: <b>python3 -m http.server</b>) or deploy it to Firebase Hosting, then open it with http://localhost:8000.');}
+  else{setTimeout(function(){if(!window.__loginReady)warn('Firebase could not load. Check your internet connection and that nothing is blocking www.gstatic.com, then refresh.')},4000);}})();
+</script>
+<script type="module" src="js/pages/index.js"></script>
+</body></html>

@@ -1,0 +1,9 @@
+.honor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1.25rem}
+.hcard{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;animation:rise .6s var(--ease) both;transition:transform .3s var(--ease)}
+.hcard:hover{transform:translateY(-4px) rotate(-.4deg)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+.hcard header{display:flex;justify-content:space-between;align-items:center;padding:.9rem 1.1rem;background:var(--blue);color:#fff;border-bottom:4px solid var(--red)}
+.hcard header h3{font-size:1.15rem}
+.hcard ul{list-style:none;margin:0;padding:.4rem 0}
+.hcard li{display:flex;align-items:center;gap:.8rem;padding:.7rem 1.1rem;border-top:1px solid var(--line)}.hcard li:first-child{border:0}
+.medal{font-size:1.5rem}.who{flex:1;min-width:0}.who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who small{color:var(--muted)}

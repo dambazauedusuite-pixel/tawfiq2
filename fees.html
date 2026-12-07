@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Fees &amp; Payments · Daruttaufiq Academy</title><link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Great+Vibes&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/print.css"><link rel="stylesheet" href="css/pages/receipts.css"><link rel="stylesheet" href="css/pages/fees.css">
+</head>
+<body>
+<div class="boot"><img src="assets/logo.png" alt="Loading"></div>
+<div id="page-content">
+
+<div class="page-head"><div><h2>Fees &amp; Payments</h2><p>Set fees, take full or part payments by student name, follow outstanding balances and print statements.</p></div></div>
+
+<div class="fee-tabs" role="tablist">
+  <button class="on" data-tab="pay"><i class="fas fa-cash-register"></i><span>Take payment</span></button>
+  <button data-tab="accounts"><i class="fas fa-users-viewfinder"></i><span>Student accounts</span></button>
+  <button data-tab="setup"><i class="fas fa-sliders"></i><span>Fee setup</span></button>
+  <button data-tab="revenue"><i class="fas fa-chart-column"></i><span>Revenue</span></button>
+</div>
+
+<!-- ============ TAKE PAYMENT ============ -->
+<section class="tab" id="tab-pay">
+  <div class="pay-grid">
+    <div class="stack">
+      <div class="card">
+        <h3><i class="fas fa-magnifying-glass"></i> Find the student</h3>
+        <div class="field"><label for="p-search">Type the student's name</label><input class="input" id="p-search" autocomplete="off" placeholder="e.g. Fatima Bello"></div>
+        <div id="p-results" class="results"></div>
+      </div>
+      <div class="card hide" id="p-student"></div>
+    </div>
+    <div class="stack">
+      <div class="card" id="p-main"><div class="empty"><i class="fas fa-user-graduate"></i>Search for a student to see their fees and take a payment.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STUDENT ACCOUNTS ============ -->
+<section class="tab hide" id="tab-accounts">
+  <div class="card toolbar-card"><div class="form-grid cols-4">
+    <div class="field"><label>Session</label><select class="select" id="a-session"></select></div>
+    <div class="field"><label>Class</label><select class="select" id="a-class"></select></div>
+    <div class="field"><label>Show</label><select class="select" id="a-status"><option value="all">Everyone</option><option value="owing">Owing (outstanding)</option><option value="cleared">Fully paid</option><option value="unpaid">Not paid anything</option></select></div>
+    <div class="field"><label>Search</label><input class="input" id="a-search" placeholder="Student name…"></div>
+  </div></div>
+  <div class="stats fee-kpis" id="a-kpis"></div>
+  <div class="card flush"><div class="table-wrap"><table class="tbl table-cards"><thead><tr><th>Student</th><th>Class</th><th class="r">Fees (this session)</th><th class="r">Paid</th><th class="r">Balance</th><th class="r">All-time outstanding</th><th class="end">Actions</th></tr></thead><tbody id="a-body"></tbody></table></div></div>
+</section>
+
+<!-- ============ FEE SETUP ============ -->
+<section class="tab hide" id="tab-setup">
+  <div class="card toolbar-card"><div class="form-grid cols-3" style="align-items:end">
+    <div class="field"><label>Session</label><select class="select" id="s-session"></select></div>
+    <div class="field"><label>Copy amounts from another session</label><select class="select" id="s-copy"></select></div>
+    <div><button class="btn btn-primary" id="s-save"><i class="fas fa-floppy-disk"></i> Save fees</button></div>
+  </div>
+  <p class="hint" style="margin-top:.8rem"><i class="fas fa-circle-info"></i> Enter the fee for each term, and (optional) one price for paying the <b>whole session</b> at once. Leave a box empty or 0 if there is no such fee. Discounts for individual students are given on the <b>Take payment</b> tab.</p></div>
+  <div id="s-grid" class="setup-grid"></div>
+</section>
+
+<!-- ============ REVENUE ============ -->
+<section class="tab hide" id="tab-revenue">
+  <div class="card toolbar-card"><div class="form-grid cols-3">
+    <div class="field"><label>Session</label><select class="select" id="r-session"></select></div>
+    <div class="field"><label>Which payments</label><select class="select" id="r-scope"></select></div>
+    <div class="field"><label>Class</label><select class="select" id="r-class"></select></div>
+    <div class="field"><label>From date (optional)</label><input class="input" type="date" id="r-from"></div>
+    <div class="field"><label>To date (optional)</label><input class="input" type="date" id="r-to"></div>
+    <div class="field" style="align-self:end"><div class="btn-row"><button class="btn btn-ghost" id="r-prev"><i class="fas fa-eye"></i> Preview A4</button><button class="btn btn-primary" id="r-print"><i class="fas fa-print"></i> Print statement</button></div></div>
+  </div></div>
+  <div class="stats fee-kpis" id="r-kpis"></div>
+  <div class="card flush"><div class="table-wrap"><table class="tbl table-cards"><thead id="r-head"></thead><tbody id="r-body"></tbody></table></div></div>
+  <p class="hint" id="r-note" style="margin-top:.8rem"></p>
+</section>
+
+<div class="modal" id="doc-modal"><div class="modal-card xl"><div class="modal-head"><h3>Statement · A4 landscape preview</h3><button class="icon-btn" data-close="doc-modal" aria-label="Close"><i class="fas fa-xmark"></i></button></div><div class="preview-stage" id="doc-stage"></div><div class="modal-foot"><button class="btn btn-ghost" data-close="doc-modal">Close</button><button class="btn btn-primary" id="doc-print"><i class="fas fa-print"></i> Print / Save as PDF</button></div></div></div>
+</div>
+<script type="module" src="js/pages/fees.js"></script>
+</body></html>

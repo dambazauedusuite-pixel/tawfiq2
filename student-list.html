@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Student List · Al-Tawfiq Academy</title><link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Great+Vibes&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/print.css"><link rel="stylesheet" href="css/pages/student-list.css">
+</head>
+<body>
+<div class="boot"><img src="assets/logo.png" alt="Loading"></div>
+<div id="page-content">
+
+<div class="page-head"><div><h2>Student list</h2><p>Print an A4 landscape list with a verification QR code, save it as PDF, or download a beautiful Excel file.</p></div>
+  <div class="actions"><button class="btn btn-ghost" id="b-prev"><i class="fas fa-eye"></i> Preview A4</button><button class="btn btn-primary" id="b-print"><i class="fas fa-print"></i> Print / Save as PDF</button><button class="btn btn-accent" id="b-xlsx"><i class="fas fa-file-excel"></i> Download Excel</button></div></div>
+<div class="card" style="margin-bottom:1.25rem"><div class="form-grid cols-3" style="align-items:end">
+  <div class="field "><label>Class</label><select class="select" id="sl-class" ></select></div><div class="field "><label>Sort by</label><select class="select" id="sl-sort"><option value="name">Name (A to Z)</option><option value="class">Class, then name</option></select></div>
+  <label class="check" style="min-height:44px"><input type="checkbox" id="sl-group" checked> Start each class on a new page</label></div>
+  <div class="field" style="margin-top:1rem"><label>Columns to show</label><div class="chk-grid" id="sl-cols"></div></div></div>
+<div class="card flush"><div class="toolbar" style="justify-content:space-between;align-items:center"><b id="sl-count"></b><span class="hint">Tip: in the print window choose “Save as PDF” to get a PDF file.</span></div><div class="table-wrap"><table class="tbl table-cards"><thead><tr><th>#</th><th>Name</th><th>Class</th><th>Gender</th><th>Guardian</th><th>Phone</th></tr></thead><tbody id="sl-body"></tbody></table></div></div>
+<div class="modal" id="sl-modal"><div class="modal-card xl"><div class="modal-head"><h3>Student list · A4 landscape preview</h3><button class="icon-btn" data-close="sl-modal" aria-label="Close"><i class="fas fa-xmark"></i></button></div><div class="preview-stage" id="sl-stage"></div><div class="modal-foot"><button class="btn btn-ghost" data-close="sl-modal">Close</button><button class="btn btn-primary" id="sl-print2"><i class="fas fa-print"></i> Print / Save as PDF</button></div></div></div>
+</div>
+<script type="module" src="js/pages/student-list.js"></script>
+</body></html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Apply for Admission · Daruttaufiq Academy</title><meta name="theme-color" content="#1F3C9E"><link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/print.css"><link rel="stylesheet" href="css/pages/apply.css">
+</head>
+<body>
+<header class="ap-nav"><a class="ap-brand" href="home.html"><img src="assets/logo.png" alt="School logo"><div><strong id="ap-school">Daruttaufiq Academy</strong><small>Admissions</small></div></a><a class="ap-home" href="home.html"><i class="fas fa-arrow-left"></i> Back to home</a></header>
+<main class="ap-wrap">
+  <section class="ap-hero"><span class="ap-eyebrow" id="ap-state"><i class="fas fa-circle"></i> Admissions</span><h1 id="ap-title">Apply for admission</h1><p id="ap-intro"></p>
+    <div class="ap-tabs" role="tablist"><button class="on" data-tab="apply" role="tab"><i class="fas fa-pen-to-square"></i> Apply now</button><button data-tab="status" role="tab"><i class="fas fa-magnifying-glass"></i> Check status</button></div></section>
+  <section class="ap-card" id="view-apply"><div class="loader" style="margin:3rem auto"></div></section>
+  <section class="ap-card hide" id="view-status">
+    <h2>Check your application status</h2><p class="ap-sub">Enter the application number printed on your acknowledgement slip.</p>
+    <form id="status-form" class="ap-row" novalidate onsubmit="return false"><input class="input" id="status-no" placeholder="e.g. APP-2026-K7M2Q9XP" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn btn-primary" type="submit"><i class="fas fa-magnifying-glass"></i> Check</button></form>
+    <div id="status-out"></div>
+  </section>
+  <p class="ap-foot">Need help? <span id="ap-contact">Contact the school office.</span></p>
+</main>
+<div id="print-root"></div>
+<script type="module" src="js/pages/apply.js"></script>
+</body></html>

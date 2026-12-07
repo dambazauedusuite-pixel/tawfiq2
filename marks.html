@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Manage Marks · Al-Tawfiq Academy</title><link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Great+Vibes&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/print.css"><link rel="stylesheet" href="css/pages/marks.css">
+</head>
+<body>
+<div class="boot"><img src="assets/logo.png" alt="Loading"></div>
+<div id="page-content">
+
+<div class="page-head"><div><h2>Marks entry</h2><p>Continuous assessment out of 40, exam out of 60.</p></div></div>
+<div class="card" style="margin-bottom:1.25rem"><div class="form-grid cols-4" style="align-items:end">
+  <div class="field "><label>Session</label><select class="select" id="marks-session" ></select></div><div class="field "><label>Term</label><select class="select" id="marks-term" ></select></div><div class="field "><label>Class</label><select class="select" id="marks-class" ></select></div><div class="field "><label>Subject</label><select class="select" id="marks-subject" ></select></div>
+</div><div style="margin-top:1rem"><button class="btn btn-primary" id="load-sheet"><i class="fas fa-table-list"></i> Load score sheet</button></div></div>
+<div id="overview" class="hide"></div>
+<div class="card flush hide" id="sheet">
+  <div class="sheet-head"><h3 id="sheet-title">Score sheet</h3><span class="badge warn">Changes save only when you press Save</span></div>
+  <div id="sheet-alert"></div>
+  <div class="table-wrap"><table class="tbl table-cards"><thead><tr><th style="width:50px">#</th><th>Student</th><th>CA (40)</th><th>Exam (60)</th><th class="num">Total / Grade</th></tr></thead><tbody id="marks-body"></tbody></table></div>
+  <div class="sheet-foot"><button class="btn btn-danger-soft" id="clear-marks"><i class="fas fa-eraser"></i> Clear all marks for this subject</button><button class="btn btn-primary" id="save-marks"><i class="fas fa-floppy-disk"></i> Save all marks</button></div>
+</div>
+</div>
+<script type="module" src="js/pages/marks.js"></script>
+</body></html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Upgrade · Al-Tawfiq Academy</title><link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Great+Vibes&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/print.css"><link rel="stylesheet" href="css/pages/upgrade.css">
+</head>
+<body>
+<div class="boot"><img src="assets/logo.png" alt="Loading"></div>
+<div id="page-content">
+
+<section class="up-hero"><div><span class="up-eyebrow"><i class="fas fa-crown"></i> Upgrade</span><h2>Unlock more for your school</h2><p>Choose the functions you need, pay into the account below, then send us your receipt. Each function is switched on as soon as your payment is confirmed.</p></div><div class="up-art" aria-hidden="true"><i class="fas fa-crown"></i><span></span><span></span></div></section>
+<div class="up-grid">
+  <div class="stack">
+    <div class="card"><h3><span class="step">1</span> Choose what to unlock</h3><div class="fn-grid" id="fn-grid"></div></div>
+    <div class="card"><h3><span class="step">2</span> Make your payment</h3><div id="acct"><div class="loader"></div></div></div>
+    <div class="card"><h3><span class="step">3</span> Send your receipt</h3>
+      <form id="rc-form" class="form-grid" novalidate>
+        <div class="form-grid cols-2"><div class="field "><label>Name on the payment</label><input class="input" id="rc-sender" placeholder="Who sent the money?" required></div><div class="field "><label>Date paid</label><input class="input" type="date" id="rc-date" required></div></div>
+        <div class="field "><label>Reference / transaction ID (optional)</label><input class="input" id="rc-ref" placeholder="From your bank receipt"></div>
+        <div class="field"><label>Payment receipt (photo or screenshot)</label>
+          <label class="drop" id="drop"><input type="file" id="rc-file" accept="image/*" hidden><div class="drop-empty" id="drop-empty"><i class="fas fa-cloud-arrow-up"></i><b>Tap to upload your receipt</b><span>JPG or PNG screenshot of the transfer</span></div><img id="drop-prev" class="hide" alt="Receipt preview"></label></div>
+        <div class="field "><label>Note (optional)</label><input class="input" id="rc-note" placeholder="Anything we should know?"></div>
+        <div id="rc-msg" class="alert hide"></div>
+        <button class="btn btn-accent" id="rc-submit" type="submit"><i class="fas fa-paper-plane"></i> Send receipt for confirmation</button>
+      </form></div>
+  </div>
+  <aside class="stack up-side">
+    <div class="card up-sum"><h3><i class="fas fa-basket-shopping"></i> Your selection</h3><ul class="list" id="sum-list"></ul><div class="sum-total"><span>Total to pay</span><b id="sum-total">₦0</b></div></div>
+    <div class="card"><h3><i class="fas fa-clock-rotate-left"></i> My payments</h3><div id="my-requests"><div class="loader"></div></div></div>
+  </aside>
+</div>
+</div>
+<script type="module" src="js/pages/upgrade.js"></script>
+</body></html>

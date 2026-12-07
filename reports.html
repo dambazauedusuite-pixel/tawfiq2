@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Report Cards · Al-Tawfiq Academy</title><link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Great+Vibes&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/print.css"><link rel="stylesheet" href="css/pages/reports.css">
+</head>
+<body>
+<div class="boot"><img src="assets/logo.png" alt="Loading"></div>
+<div id="page-content">
+
+<div class="page-head"><div><h2>Report cards</h2><p>Full A4 report cards with QR verification, ready to print.</p></div></div>
+<div class="card" style="margin-bottom:1.25rem"><div class="form-grid cols-4" style="align-items:end">
+  <div class="field "><label>Session</label><select class="select" id="report-session" ></select></div><div class="field "><label>Term</label><select class="select" id="report-term" ></select></div><div class="field "><label>Class</label><select class="select" id="report-class" ></select></div><div class="field "><label>Next term begins</label><input class="input" type="date" id="next-term-date"></div>
+</div><div style="margin-top:1rem"><button class="btn btn-primary" id="generate"><i class="fas fa-wand-magic-sparkles"></i> Generate class list</button></div></div>
+<div class="card flush hide" id="list-card">
+  <div class="list-head"><h3 id="list-title">Class list</h3><div class="actions"><button class="btn btn-ghost btn-sm" id="export-xlsx"><i class="fas fa-file-excel"></i> Excel</button><button class="btn btn-accent btn-sm" id="print-all"><i class="fas fa-print"></i> Print whole class (A4)</button></div></div>
+  <div class="table-wrap"><table class="tbl table-cards"><thead><tr><th style="width:60px">Pos</th><th>Student</th><th>Average</th><th>Result</th><th class="end">Actions</th></tr></thead><tbody id="report-body"></tbody></table></div>
+</div>
+<div class="modal" id="preview-modal"><div class="modal-card xl">
+  <div class="modal-head"><h3>A4 preview · <span id="prev-name"></span></h3><button class="icon-btn" data-close="preview-modal" aria-label="Close"><i class="fas fa-xmark"></i></button></div>
+  <div class="preview-stage" id="preview-stage"></div>
+  <div class="modal-foot"><button class="btn btn-ghost" data-close="preview-modal">Close</button><button class="btn btn-primary" id="prev-print"><i class="fas fa-print"></i> Print this card</button></div>
+</div></div>
+</div>
+<script type="module" src="js/pages/reports.js"></script>
+</body></html>

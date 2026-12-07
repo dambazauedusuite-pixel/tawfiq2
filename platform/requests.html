@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>Payment receipts · Console</title><link rel="icon" href="../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="../css/base.css"><link rel="stylesheet" href="../css/app.css"><link rel="stylesheet" href="css/platform.css">
+</head>
+<body>
+<div class="boot"><img src="../assets/logo.png" alt="Loading"></div>
+<div id="page-content">
+
+<div class="page-head"><div><h2>Payment receipts</h2><p>Check each receipt, then approve it to unlock the functions the school paid for.</p></div></div>
+<div class="card flush"><div class="toolbar"><div class="pills" id="tabs"></div><div class="field "><label>Search</label><input class="input" id="search" placeholder="Email, sender or function…"></div></div><div id="req-list"><div class="loader" style="margin:2rem auto"></div></div></div>
+<div class="modal" id="rv-modal"><div class="modal-card xl">
+  <div class="modal-head"><h3>Payment receipt</h3><button class="icon-btn" data-close="rv-modal" aria-label="Close"><i class="fas fa-xmark"></i></button></div>
+  <div class="rv"><div><div class="rv-img"><img id="rv-img" alt="Receipt"></div><button class="btn btn-ghost btn-sm" id="rv-open" style="margin-top:.7rem"><i class="fas fa-up-right-from-square"></i> Open full size</button></div>
+    <div><span class="st" id="rv-status"></span><dl class="rv-dl" id="rv-info" style="margin-top:.9rem"></dl>
+      <div class="field "><label>Note to the school (shown if not approved)</label><textarea class="textarea input" id="rv-note" rows="2" placeholder="e.g. Amount does not match the receipt"></textarea></div>
+      <div class="rv-act"><button class="btn btn-primary" id="rv-approve"><i class="fas fa-check"></i> Approve &amp; unlock</button><button class="btn btn-danger-soft" id="rv-reject"><i class="fas fa-xmark"></i> Not approved</button><button class="btn btn-ghost" id="rv-delete" title="Delete"><i class="fas fa-trash"></i></button></div></div></div>
+</div></div>
+</div>
+<script type="module" src="js/requests.js"></script>
+</body></html>

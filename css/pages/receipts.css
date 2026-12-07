@@ -1,0 +1,6 @@
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;color:var(--red)}
+.alert{padding:.75rem .95rem;border-radius:var(--r-sm);font-size:.88rem;display:flex;gap:.6rem;align-items:flex-start;margin-top:.9rem}
+.alert.error{background:var(--red-50);color:var(--red-700);border:1px solid var(--red-100)}.alert.ok{background:var(--ok-100);color:var(--ok)}
+.inline{display:flex;gap:.6rem}.inline .input{flex:1}
+.scroll-y{max-height:420px;overflow:auto}
+.scroll-y thead th{position:sticky;top:0}

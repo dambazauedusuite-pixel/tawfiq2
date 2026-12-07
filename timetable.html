@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Timetable · Al-Tawfiq Academy</title><link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Great+Vibes&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/print.css"><link rel="stylesheet" href="css/pages/timetable.css">
+</head>
+<body>
+<div class="boot"><img src="assets/logo.png" alt="Loading"></div>
+<div id="page-content">
+
+<div class="page-head"><div><h2>Class timetables</h2><p>Click any day, period or cell to edit it.</p></div></div>
+<div class="card" style="margin-bottom:1.25rem"><div class="form-grid cols-4" style="align-items:end">
+  <div class="field "><label>Session</label><select class="select" id="tt-session" ></select></div><div class="field "><label>Term</label><select class="select" id="tt-term" ></select></div><div class="field "><label>Class</label><select class="select" id="tt-class" ></select></div>
+  <div class="actions"><button class="btn btn-primary" id="tt-load"><i class="fas fa-rotate"></i> Load</button><button class="btn btn-ghost" id="tt-print"><i class="fas fa-print"></i> Print</button></div>
+</div></div>
+<div class="hide" id="tt-wrap">
+  <div class="tt-scroll"><table id="tt-table"></table></div>
+  <div class="tt-tools"><button class="btn btn-soft btn-sm" id="add-col"><i class="fas fa-plus"></i> Add period</button><button class="btn btn-soft btn-sm" id="add-row"><i class="fas fa-plus"></i> Add day</button>
+    <button class="btn btn-danger-soft btn-sm" id="del-col"><i class="fas fa-minus"></i> Last period</button><button class="btn btn-danger-soft btn-sm" id="del-row"><i class="fas fa-minus"></i> Last day</button>
+    <span class="grow"></span><button class="btn btn-primary" id="tt-save"><i class="fas fa-floppy-disk"></i> Save timetable</button></div>
+</div>
+</div>
+<script type="module" src="js/pages/timetable.js"></script>
+</body></html>

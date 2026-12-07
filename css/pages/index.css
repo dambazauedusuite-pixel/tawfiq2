@@ -1,0 +1,49 @@
+/* Login + forgot password (shared auth layout) */
+body{background:var(--cream)}
+.auth{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:1.05fr 1fr}
+.auth-side{position:relative;overflow:hidden;background:var(--blue);color:#fff;padding:3rem clamp(1.5rem,5vw,4rem);display:flex;flex-direction:column;justify-content:space-between;isolation:isolate}
+.auth-side::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(900px 500px at 10% 0,#2d52c9 0,transparent 60%),linear-gradient(160deg,#1F3C9E,#0E1A55)}
+.auth-side .ring{position:absolute;border-radius:50%;border:2px dashed rgba(255,255,255,.18);z-index:-1;animation:spin 60s linear infinite}
+.ring.r1{width:620px;height:620px;right:-230px;bottom:-200px}
+.ring.r2{width:360px;height:360px;right:-60px;bottom:-30px;border-color:rgba(160,32,42,.7);animation-direction:reverse;animation-duration:40s}
+.auth-side .big-logo{position:absolute;right:-70px;bottom:-60px;width:380px;opacity:.16;z-index:-1;filter:grayscale(1) brightness(3)}
+.auth-brand{display:flex;align-items:center;gap:.9rem;color:#fff}
+.auth-brand img{width:58px;height:58px;background:#fff;border-radius:50%;padding:3px}
+.auth-brand strong{font-family:var(--display);font-size:1.5rem;display:block;line-height:1}
+.auth-brand span{font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;opacity:.75}
+.auth-pitch h2{font-size:clamp(2rem,4vw,3.1rem);max-width:12ch;margin-bottom:1rem}
+.auth-pitch h2 em{font-style:italic;color:#FFC9CD;position:relative;white-space:nowrap}
+.auth-pitch p{max-width:36ch;opacity:.82;font-size:1.02rem}
+.auth-pitch .ar{display:block;font-family:var(--arabic);font-size:1.8rem;margin-top:1.4rem;opacity:.9}
+.auth-tags{display:flex;gap:.5rem;flex-wrap:wrap}
+.auth-tags span{padding:.4rem .8rem;border-radius:99px;background:rgba(255,255,255,.12);font-size:.8rem;font-weight:600;border:1px solid rgba(255,255,255,.18)}
+.auth-main{display:grid;place-items:center;padding:2rem 1.25rem;position:relative}
+.auth-card{width:100%;max-width:410px;animation:rise .7s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+.auth-card .eyebrow{display:inline-flex;align-items:center;gap:.4rem;font-weight:800;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-bottom:.8rem}
+.auth-card h1{font-size:2.1rem;margin-bottom:.4rem}
+.auth-card .lead{color:var(--muted);margin-bottom:1.8rem}
+.auth-card form{display:flex;flex-direction:column;gap:1.1rem}
+.pw{position:relative}.pw .input{padding-right:3rem}
+.pw button{position:absolute;right:.35rem;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--muted);width:36px;height:36px;border-radius:50%}
+.pw button:hover{background:var(--blue-50);color:var(--blue)}
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-size:.86rem}
+.check{display:flex;align-items:center;gap:.5rem;color:var(--muted);cursor:pointer}
+.check input{accent-color:var(--blue);width:17px;height:17px}
+.alert{padding:.75rem .95rem;border-radius:var(--r-sm);font-size:.88rem;font-weight:600;display:flex;gap:.6rem;align-items:flex-start;animation:rise .3s var(--ease)}
+.alert.error{background:var(--red-50);color:var(--red-700);border:1px solid var(--red-100)}
+.alert.ok{background:var(--ok-100);color:var(--ok)}
+.back-home{position:absolute;top:1.25rem;left:1.25rem;font-weight:700;font-size:.85rem;color:var(--muted);display:inline-flex;gap:.45rem;align-items:center}
+.back-home:hover{color:var(--blue)}
+.auth-foot{margin-top:1.6rem;text-align:center;font-size:.82rem;color:var(--muted)}
+.sent{text-align:center;display:none}
+.sent .big{width:76px;height:76px;margin:0 auto 1.1rem;border-radius:50%;display:grid;place-items:center;background:var(--ok-100);color:var(--ok);font-size:1.9rem;animation:pop .6s var(--ease)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+@media(max-width:900px){
+  .auth{grid-template-columns:1fr}
+  .auth-side{padding:1.4rem 1.25rem 1.6rem;gap:1.2rem}
+  .auth-pitch h2{font-size:1.8rem;max-width:none}.auth-pitch p,.auth-pitch .ar,.auth-tags{display:none}
+  .auth-side .big-logo{width:200px;right:-40px;bottom:-40px}
+  .back-home{top:auto;position:static;margin-bottom:1rem;justify-self:start}
+  .auth-main{align-items:start;padding-top:1.6rem}
+}

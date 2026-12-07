@@ -1,0 +1,58 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    // A platform administrator is any user whose UID has a document in /platform_admins (created by you in the Firebase console only)
+    function isPlatformAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/platform_admins/$(request.auth.uid));
+    }
+
+    // ---- Platform console (school staff can never write here) ----
+    match /platform_admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;   // you can only check yourself
+      allow list, write: if false;                            // admins are added in the console, never from the app
+    }
+    match /platform_config/public { allow read: if true; allow write: if isPlatformAdmin(); }   // tells the public apply page if the function is on
+    match /platform_config/{docId} {
+      allow read: if signedIn();                              // school reads which functions are on + the account number
+      allow write: if isPlatformAdmin();
+    }
+    match /upgrade_requests/{id} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid && request.resource.data.status == 'pending';
+      allow read: if isPlatformAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if isPlatformAdmin();
+    }
+
+    // ---- Public (limited) ----
+    match /settings/school { allow read: if true; allow write: if signedIn(); }                                     // contact details on the home page
+    match /verifications/{id} { allow get: if true; allow list: if false; allow write: if signedIn(); }           // QR check, one document at a time
+
+    // ---- Online applications ----
+    match /application_config/{id} { allow read: if true; allow write: if signedIn(); }           // the public form needs its fields and classes
+    match /applications/{id} {
+      allow create: if request.resource.data.status == 'pending' && request.resource.data.appNo == id && !('adminComment' in request.resource.data) && !('admission' in request.resource.data);
+      allow get: if true;                      // the random application number acts as the key for "check status"
+      allow list, delete: if signedIn();
+      allow update: if signedIn()
+        // the applicant may only send back corrections the school asked for (status and decision can never be changed from here)
+        || (resource.data.corrections.open == true
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['studentName','className','photo','entries','correctedAt','corrections'])
+            && request.resource.data.corrections.open == false);
+    }
+
+    // ---- School data (signed-in school staff only) ----
+    match /settings/{docId}    { allow read, write: if signedIn(); }
+    match /classes/{id}        { allow read, write: if signedIn(); }
+    match /sessions/{id}       { allow read, write: if signedIn(); }
+    match /students/{id}       { allow read, write: if signedIn(); }
+    match /subjects/{id}       { allow read, write: if signedIn(); }
+    match /marks/{id}          { allow read, write: if signedIn(); }
+    match /receipts/{id}       { allow read, write: if signedIn(); }
+    match /fee_structures/{id} { allow read, write: if signedIn(); }
+    match /fee_payments/{id}   { allow read, write: if signedIn(); }
+    match /fee_discounts/{id}  { allow read, write: if signedIn(); }
+    match /timetable/{id}      { allow read, write: if signedIn(); }
+    match /recycle_bin/{id}    { allow read, write: if signedIn(); }
+  }
+}
