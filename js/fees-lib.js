@@ -3,7 +3,7 @@
 //   fee_discounts   : a discount given to one student for one term or for the whole session
 //   fee_payments    : every payment (full or part). The outstanding balance is always worked out from these.
 import { db, collection, getDocs, addDoc, setDoc, deleteDoc, doc, query, where } from "./firebase.js";
-import { state, money } from "./core.js";
+import { state, money, esc } from "./core.js";
 import { DEFAULT_TERMS } from "./config.js";
 
 export const slug = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
@@ -121,4 +121,15 @@ export async function saveDiscount({ student, session, key, type, value, reason 
   if (!(Number(value) > 0)) { await deleteDoc(doc(db, "fee_discounts", id)); return { id, removed: true }; }
   await setDoc(doc(db, "fee_discounts", id), { ...base, type, value: Number(value), reason: reason || "", updatedAt: new Date().toISOString(), by: state.user?.email || "" });
   return { id, ...base, type, value: Number(value), reason: reason || "" };
+}
+
+/* Shown when the fee records cannot be read, so the page explains the problem instead of sitting there doing nothing. */
+export function showLoadError(box, err) {
+  console.error(err);
+  const denied = err?.code === "permission-denied";
+  const why = denied
+    ? "The database is blocking the fee records. Open Firebase Console → Firestore Database → Rules, paste everything from the file firestore.rules in your project folder, press Publish, wait about a minute, then try again."
+    : "Check your internet connection, then try again.";
+  box.innerHTML = `<div class="card"><div class="empty"><i class="fas fa-triangle-exclamation"></i><h3>Fees could not load</h3><p>${why}</p><p class="hint">Error: ${esc(err?.code || err?.message || "unknown")}</p><button class="btn btn-primary" type="button">Try again</button></div></div>`;
+  box.querySelector("button").onclick = () => location.reload();
 }

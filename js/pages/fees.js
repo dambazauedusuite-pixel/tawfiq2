@@ -1,7 +1,7 @@
 import { initPage, state, $, $$, esc, money, toast, optionsHTML, printHTML, mountPreview, openModal } from "../core.js";
 import { db, collection, getDocs, setDoc, doc } from "../firebase.js";
 import { receiptHTML } from "../templates.js";
-import { loadFeeData, sessionLedger, studentLedger, checkPayment, recordPayment, saveDiscount, statusOf, STATUS, structId, termsOf, idCode } from "../fees-lib.js";
+import { loadFeeData, sessionLedger, studentLedger, checkPayment, recordPayment, saveDiscount, statusOf, STATUS, structId, termsOf, idCode, showLoadError } from "../fees-lib.js";
 import { buildStatement, buildRevenue } from "../fees-print.js";
 
 await initPage("fees", "Fees & Payments");
@@ -17,7 +17,8 @@ async function boot() {
   S.students = snap.docs.map((d) => ({ id: d.id, ...d.data(), name: d.data().name || "", class: d.data().class || "" })).sort((a, b) => a.name.localeCompare(b.name));
   await refresh();
 }
-await boot();
+try { await boot(); }
+catch (err) { showLoadError($("#page-content"), err); await new Promise(() => {}); }   // stop here: nothing below can work without the records
 
 /* ---------- Tabs ---------- */
 function showTab(t) {

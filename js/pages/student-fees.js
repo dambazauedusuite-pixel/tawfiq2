@@ -1,7 +1,7 @@
 import { initPage, state, $, $$, esc, money, toast, printHTML, softDelete } from "../core.js";
 import { db, collection, getDocs, getDoc, doc, updateDoc, query, where } from "../firebase.js";
 import { receiptHTML } from "../templates.js";
-import { loadFeeData, studentLedger, statusOf, STATUS, idCode } from "../fees-lib.js";
+import { loadFeeData, studentLedger, statusOf, STATUS, idCode, showLoadError } from "../fees-lib.js";
 import { buildStatement } from "../fees-print.js";
 
 await initPage("student-fees", "Payment history");
@@ -63,4 +63,5 @@ root.addEventListener("click", async (e) => {
   }
 });
 
-if (await load()) render();
+try { if (await load()) render(); }
+catch (err) { showLoadError(root, err); }
