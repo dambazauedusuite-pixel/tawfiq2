@@ -1,6 +1,6 @@
-import { initPage, state, $, $$, esc, money, spaced, toast, fileToDataURL, featureOn, featurePrice } from "../core.js";
+import { initPage, state, $, $$, esc, money, spaced, toast, fileToDataURL, featureOn, featurePrice, demoAllowed } from "../core.js";
 import { db, collection, getDocs, addDoc, doc, getDoc, query, where } from "../firebase.js";
-import { FEATURES } from "../config.js";
+import { FEATURES, PAGE_FEATURE } from "../config.js";
 
 await initPage("upgrade", "Upgrade");
 
@@ -12,7 +12,7 @@ $("#rc-date").valueAsDate = new Date();
 $("#fn-grid").innerHTML = FEATURES.map((f) => {
   const on = featureOn(f.id);
   return `<label class="fn${on ? " on-already" : ""}"><input type="checkbox" value="${f.id}" ${on ? "disabled" : ""} ${picked.has(f.id) ? "checked" : ""}><span class="tick"><i class="fas fa-check"></i></span>
-    <span class="ic"><i class="fas ${f.icon}"></i></span><b>${esc(f.name)}</b><small>${esc(f.desc)}</small><span class="price">${on ? '<i class="fas fa-circle-check"></i> Already active' : money(featurePrice(f.id))}</span></label>`;
+    <span class="ic"><i class="fas ${f.icon}"></i></span><b>${esc(f.name)}</b><small>${esc(f.desc)}</small><span class="price">${on ? '<i class="fas fa-circle-check"></i> Already active' : money(featurePrice(f.id))}</span>${!on && demoAllowed(f.id) ? `<a class="fn-try" href="${Object.keys(PAGE_FEATURE).find((p) => PAGE_FEATURE[p] === f.id)}.html?demo=1"><i class="fas fa-play"></i> Try demo</a>` : ""}</label>`;
 }).join("");
 const chosen = () => FEATURES.filter((f) => $(`#fn-grid input[value="${f.id}"]`).checked);
 const total = () => chosen().reduce((a, f) => a + featurePrice(f.id), 0);

@@ -1,6 +1,6 @@
-import { initPage, state, $, $$, esc, money, toast, printHTML, softDelete } from "../core.js";
+import { initPage, state, $, $$, esc, money, toast, printHTML, softDelete, demoURL } from "../core.js";
 import { db, collection, getDocs, getDoc, doc, updateDoc, query, where } from "../firebase.js";
-import { receiptHTML } from "../templates.js";
+import { buildReceipt, setReceiptStatus } from "../receipt.js";
 import { loadFeeData, studentLedger, statusOf, STATUS, idCode, showLoadError } from "../fees-lib.js";
 import { buildStatement } from "../fees-print.js";
 
@@ -44,7 +44,7 @@ function render() {
         <div class="sf-h">Payments (${sl.payments.length})</div>
         ${sl.payments.length ? [...sl.payments].reverse().map((p) => `<div class="sf-pay"><span class="dot"><i class="fas fa-check"></i></span><div class="info"><b>${p.scope === "session" ? "Whole session fee" : esc(p.term) + " fee"}</b><small>${dt(p.date)} · ${esc(p.method || "Cash")} · <span class="mono">${esc(p.receiptNo)}</span>${p.note ? " · " + esc(p.note) : ""}</small></div><div class="amt">${money(p.amount)}<small>${p.balanceAfter > 0 ? "balance " + money(p.balanceAfter) : "cleared"}</small></div><button class="icon-btn" data-rc="${p.id}" title="Reprint receipt"><i class="fas fa-print"></i></button><button class="icon-btn danger" data-void="${p.id}" title="Cancel this payment"><i class="fas fa-ban"></i></button></div>`).join("") : '<p class="hint">No payment yet.</p>'}</div></details>`;
     }).join("") || '<div class="card"><div class="empty"><i class="fas fa-receipt"></i>No sessions to show yet.</div></div>'}`;
-  $("#sf-close").onclick = () => { window.close(); if (!window.closed) location.href = "fees.html"; };
+  $("#sf-close").onclick = () => { window.close(); if (!window.closed) location.href = demoURL("fees.html"); };
   $("#sf-print").onclick = async (e) => { const b = e.currentTarget; b.disabled = true; try { const { html } = await buildStatement(student, data); printHTML(html, { landscape: true }); } catch (err) { console.error(err); toast("Could not build the statement", "error"); } b.disabled = false; };
   $("#sf-from").onchange = async (e) => { try { await updateDoc(doc(db, "students", id), { feeStartSession: e.target.value }); student.feeStartSession = e.target.value; toast("Fee start session updated"); render(); } catch (err) { console.error(err); toast("Could not update", "error"); } };
 }
@@ -52,13 +52,13 @@ function render() {
 root.addEventListener("click", async (e) => {
   const rc = e.target.closest("[data-rc]"), vd = e.target.closest("[data-void]");
   const find = (pid) => data.payments.find((p) => p.id === pid);
-  if (rc) { const p = find(rc.dataset.rc); printHTML(receiptHTML({ receiptNo: p.receiptNo, student: p.student, class: p.class, amount: p.amount, date: p.date, session: p.session, purpose: `School fees · ${p.scope === "session" ? "Whole session " + p.session : p.term + ", " + p.session}${p.balanceAfter > 0 ? " (part payment)" : ""}` })); }
+  if (rc) { const p = find(rc.dataset.rc); printHTML(await buildReceipt({ receiptNo: p.receiptNo, student: p.student, studentId: p.studentId, class: p.class, method: p.method, balanceAfter: p.balanceAfter, amount: p.amount, date: p.date, session: p.session, purpose: `School fees · ${p.scope === "session" ? "Whole session " + p.session : p.term + ", " + p.session}${p.balanceAfter > 0 ? " (part payment)" : ""}` })); }
   if (vd) {
     const p = find(vd.dataset.void); if (!p || !confirm(`Cancel the ${money(p.amount)} payment (${p.receiptNo})?\n\nIt moves to the Recycle Bin and the student's balance goes back up.`)) return;
     try {
       const r = await getDocs(query(collection(db, "receipts"), where("feePaymentId", "==", p.id)));
       for (const d of r.docs) await softDelete("receipts", d.id);
-      await softDelete("fee_payments", p.id); toast("Payment cancelled"); data = await loadFeeData(); render();
+      await softDelete("fee_payments", p.id); await setReceiptStatus(p, "Cancelled"); toast("Payment cancelled"); data = await loadFeeData(); render();
     } catch (err) { console.error(err); toast("Could not cancel the payment", "error"); }
   }
 });

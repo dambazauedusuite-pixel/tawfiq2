@@ -11,15 +11,17 @@ const shell = (cls, icon, title, sub, body = "") => `<div class="vf-top ${cls}">
 async function verify(id) {
   id = (id || "").trim().toUpperCase();
   if (!id) { card.innerHTML = shell("idle", "fa-qrcode", "Verify a document", "Scan the QR code on a document, or type its document number below."); return; }
+  if (id.startsWith("DEMO-")) { card.innerHTML = shell("bad", "fa-flask", "Demo document", "This was made while trying a demo. It is not a real school document."); return; }
   card.innerHTML = '<div class="loader"></div>';
   try {
     const snap = await getDoc(doc(db, "verifications", id));
     if (!snap.exists()) { card.innerHTML = shell("bad", "fa-xmark", "Not verified", "We have no record of this document. It may be fake or the number may be mistyped.", `<p class="vf-doc">Document number checked: <b>${esc(id)}</b></p>`); return; }
     const d = snap.data(), cell = (k, v) => (v || v === 0 ? `<div><small>${k}</small><b>${esc(v)}</b></div>` : "");
+    if (d.status === "Cancelled") { card.innerHTML = shell("bad", "fa-ban", "Cancelled receipt", "The school has cancelled this receipt. It is no longer valid.", `<p class="vf-doc">Receipt number <b>${esc(d.receiptNo || id)}</b></p>`); return; }
     const issued = d.issuedAt ? new Date(d.issuedAt).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }) : "";
     card.innerHTML = shell("", "fa-check", "Genuine document", `Issued by ${esc(d.school || "Daruttaufiq Academy")}`, `
       <span class="vf-type">${esc(d.type || "Document")}</span><div class="vf-name">${esc(d.studentName || "")}</div>
-      <div class="vf-grid">${cell("Class", d.class)}${cell("Session", d.session)}${cell("Term", d.term)}${cell("Average", d.average)}${cell("Position", d.position ? `${ord(d.position)}${d.classSize ? " of " + d.classSize : ""}` : "")}${cell("Terms on record", d.terms)}${cell("Students listed", d.count)}${cell("Total paid", d.paid)}${cell("Outstanding", d.outstanding)}${cell("Total collected", d.collected)}${cell("Transactions", d.transactions)}${cell("Date issued", issued)}</div>
+      <div class="vf-grid">${cell("Receipt No.", d.receiptNo)}${cell("Amount paid", d.amount)}${cell("Payment for", d.purpose)}${cell("Date paid", d.paidOn)}${cell("Balance after payment", d.balance)}${cell("Class", d.class)}${cell("Session", d.session)}${cell("Term", d.term)}${cell("Average", d.average)}${cell("Position", d.position ? `${ord(d.position)}${d.classSize ? " of " + d.classSize : ""}` : "")}${cell("Terms on record", d.terms)}${cell("Students listed", d.count)}${cell("Total paid", d.paid)}${cell("Outstanding", d.outstanding)}${cell("Total collected", d.collected)}${cell("Transactions", d.transactions)}${cell("Date issued", issued)}</div>
       <p class="vf-doc">Document number <b>${esc(id)}</b></p>`);
   } catch (e) {
     console.error(e);

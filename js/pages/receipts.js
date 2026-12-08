@@ -1,6 +1,6 @@
 import { initPage, state, $, esc, money, toast, fillClassSelect, fillSessionTerm, softDelete, printHTML } from "../core.js";
 import { db, collection, getDocs, addDoc, query, where } from "../firebase.js";
-import { receiptHTML } from "../templates.js";
+import { buildReceipt, setReceiptStatus } from "../receipt.js";
 
 await initPage("receipts", "Receipts");
 fillClassSelect($("#receipt-class"));
@@ -33,8 +33,8 @@ function renderHistory() {
 $("#history-search").oninput = renderHistory;
 $("#history-body").addEventListener("click", async (e) => {
   const p = e.target.closest("[data-print]"), d = e.target.closest("[data-del]");
-  if (p) return printHTML(receiptHTML(all.find((r) => r.id === p.dataset.print)));
-  if (d && confirm("Move this receipt to the recycle bin?")) { await softDelete("receipts", d.dataset.del); toast("Receipt moved to recycle bin"); loadHistory(); }
+  if (p) return printHTML(await buildReceipt(all.find((r) => r.id === p.dataset.print)));
+  if (d && confirm("Move this receipt to the recycle bin?")) { const gone = all.find((r) => r.id === d.dataset.del); await softDelete("receipts", d.dataset.del); await setReceiptStatus(gone, "Cancelled"); toast("Receipt moved to recycle bin"); loadHistory(); }
 });
 
 $("#receipt-form").addEventListener("submit", async (e) => {
@@ -43,7 +43,7 @@ $("#receipt-form").addEventListener("submit", async (e) => {
   const d = new Date(), no = `DA-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, "0")}-${Math.floor(1000 + Math.random() * 9000)}`;
   const data = { receiptNo: no, student, studentId, class: $("#receipt-class").value, amount: $("#receipt-amount").value, purpose: $("#receipt-purpose").value.trim(), date: $("#receipt-date").value, session: $("#receipt-session").value, timestamp: d };
   const btn = e.submitter; btn.disabled = true;
-  try { await addDoc(collection(db, "receipts"), data); toast(`Receipt ${no} saved`); e.target.reset(); $("#receipt-date").valueAsDate = new Date(); loadHistory(); printHTML(receiptHTML(data)); }
+  try { await addDoc(collection(db, "receipts"), data); toast(`Receipt ${no} saved`); e.target.reset(); $("#receipt-date").valueAsDate = new Date(); loadHistory(); printHTML(await buildReceipt(data)); }
   catch (err) { console.error(err); toast("Could not save receipt", "error"); }
   btn.disabled = false;
 });

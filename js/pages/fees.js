@@ -1,6 +1,6 @@
 import { initPage, state, $, $$, esc, money, toast, optionsHTML, printHTML, mountPreview, openModal } from "../core.js";
 import { db, collection, getDocs, setDoc, doc } from "../firebase.js";
-import { receiptHTML } from "../templates.js";
+import { buildReceipt } from "../receipt.js";
 import { loadFeeData, sessionLedger, studentLedger, checkPayment, recordPayment, saveDiscount, statusOf, STATUS, structId, termsOf, idCode, showLoadError } from "../fees-lib.js";
 import { buildStatement, buildRevenue } from "../fees-print.js";
 
@@ -115,7 +115,7 @@ async function submitPayment(e) {
     const print = $("#pf-print").checked;
     toast(`Payment saved · receipt ${out.receipt.receiptNo}`);
     await refresh(); S.sel = null; renderPay();
-    if (print) printHTML(receiptHTML(out.receipt));
+    if (print) await printHTML(await buildReceipt(out.receipt));
   } catch (err) { console.error(err); toast(err.message || "Could not save the payment", "error"); await refresh(); renderPay(); }
   paying = false;
 }

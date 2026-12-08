@@ -125,3 +125,22 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.9rem}
 .lock-pending{display:flex;gap:.8rem;align-items:center;text-align:left;margin:0 auto 1.3rem;max-width:440px;padding:.9rem 1.1rem;border-radius:12px;background:var(--warn-100);color:var(--warn)}
 .lock-pending i{font-size:1.4rem}.lock-pending b{display:block}.lock-pending span{font-size:.86rem}
 .lock-actions{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap}
+
+/* ---------- Demo mode ---------- */
+.nav-demo{margin-left:auto;font-size:.6rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:.12rem .45rem;border-radius:99px;background:#F4B63F;color:#1A1F3C}
+.nav-demo+.nav-lock{margin-left:.45rem}
+.lock-demo{display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap;text-align:left;margin:0 auto 1.3rem;padding:1rem 1.2rem;border-radius:16px;border:2px dashed #F4B63F;background:#FFF8E8}
+.lock-demo b{display:block}.lock-demo span{font-size:.86rem;color:var(--muted)}.lock-demo>div{flex:1;min-width:220px}
+.demo-bar{margin-bottom:1.25rem;border-radius:18px;overflow:hidden;background:var(--blue-900);color:#fff;box-shadow:var(--shadow-lg)}
+.db-top{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;padding:1rem 1.2rem;border-top:6px solid transparent;border-image:repeating-linear-gradient(135deg,#F4B63F 0 14px,var(--blue-900) 14px 28px) 6}
+.db-flag{background:#F4B63F;color:#1A1F3C;font-weight:800;font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;padding:.4rem .8rem;border-radius:99px}
+.db-text{flex:1;min-width:200px}.db-text b{display:block;font-family:var(--display);font-size:1.1rem}.db-text small{opacity:.8}
+.db-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+.db-btn{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:99px;padding:.45rem .9rem;font-weight:700;font-size:.82rem;cursor:pointer}
+.db-btn.db-buy{background:var(--red);border-color:var(--red)}
+.db-tour{display:flex;gap:.9rem;align-items:center;flex-wrap:wrap;padding:.7rem 1.2rem;background:rgba(255,255,255,.08);font-size:.84rem}
+.db-count{font-weight:800;color:#F4B63F}
+.db-tour ol{list-style:none;margin:0;padding:0;display:flex;gap:.5rem;flex-wrap:wrap}
+.db-tour li{display:flex;gap:.45rem;align-items:center;padding:.3rem .75rem;border-radius:99px;background:rgba(255,255,255,.1)}
+.db-tour li i{font-size:.7rem;opacity:.5}.db-tour li.ok{background:#1E7B4F}.db-tour li.ok i{opacity:1}
+@media print{.demo-bar{display:none!important}}

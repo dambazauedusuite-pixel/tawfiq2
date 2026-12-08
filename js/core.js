@@ -1,6 +1,7 @@
 // Shared engine: auth guard, app shell, state, helpers used by every admin page.
 import { auth, db, onAuthStateChanged, signOut, collection, getDocs, addDoc, doc, getDoc, setDoc, deleteDoc, query, where } from "./firebase.js";
 import { NAV, LOGO, SCHOOL_DEFAULTS, DEFAULT_CLASSES, DEFAULT_TERMS, VERIFY_BASE, FEATURES, PAGE_FEATURE } from "./config.js";
+import { demo, startDemo, demoBar } from "./demo.js";
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -30,9 +31,9 @@ export const closeModal = (id) => $("#" + id)?.classList.remove("active");
 document.addEventListener("click", (e) => {
   const o = e.target.closest("[data-open]"); if (o) openModal(o.dataset.open);
   const c = e.target.closest("[data-close]"); if (c) closeModal(c.dataset.close);
-  if (e.target.classList?.contains("modal")) e.target.classList.remove("active");
+  if (e.target.classList?.contains("modal") && !e.target.hasAttribute("data-keep")) e.target.classList.remove("active");
 });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") $$(".modal.active").forEach((m) => m.classList.remove("active")); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") $$(".modal.active:not([data-keep])").forEach((m) => m.classList.remove("active")); });
 
 /* ---------- Small utilities ---------- */
 const loaded = {};
@@ -80,6 +81,7 @@ export async function printHTML(html, { landscape = false } = {}) {
   if (!st) { st = document.createElement("style"); st.id = "page-style"; document.head.appendChild(st); }
   st.textContent = `@page{size:A4 ${landscape ? "landscape" : "portrait"};margin:0}`;
   root.innerHTML = html;
+  if (demo.on) { stampDemo(root); document.dispatchEvent(new CustomEvent("demo-event", { detail: "print" })); }
   try {
     await Promise.race([
       Promise.all([
@@ -95,9 +97,12 @@ export async function printHTML(html, { landscape = false } = {}) {
   window.print();
 }
 
+const stampDemo = (root) => $$(".doc", root).forEach((d) => d.insertAdjacentHTML("beforeend", '<div class="demo-wm"><span>DEMO · NOT VALID</span><span>DEMO · NOT VALID</span><span>DEMO · NOT VALID</span></div>'));
+
 /* Scales an A4 document to fit inside a preview container */
 export function mountPreview(container, html, landscape = false) {
   container.innerHTML = `<div class="scaler">${html}</div>`;
+  if (demo.on) stampDemo(container);
   const scaler = container.firstElementChild, w = landscape ? 1122.5 : 793.7, h = landscape ? 793.7 : 1122.5;
   const fit = () => { const k = Math.min(1, (container.clientWidth - 28) / w); scaler.style.transform = `scale(${k})`; scaler.style.width = w + "px"; container.style.height = Math.min(scaler.offsetHeight * k + 28, innerHeight * 0.7) + "px"; };
   requestAnimationFrame(fit);
@@ -151,6 +156,10 @@ export async function loadFeatures() {
   try { const s = await getDoc(doc(db, "platform_config", "features")); state.features = s.exists() ? s.data().features || {} : {}; } catch (e) { console.warn("Features not readable, leaving all on", e); }
 }
 export const featureOn = (id) => state.features[id]?.enabled !== false;
+// The platform administrator can also stop a locked function from being tried as a demo
+export const demoAllowed = (id) => state.features[id]?.demo !== false;
+// Keeps "?demo=1" on a link while a demo is running
+export const demoURL = (href) => (demo.on ? href + (href.includes("?") ? "&" : "?") + "demo=1" : href);
 export const featurePrice = (id) => Number(state.features[id]?.price ?? FEATURES.find((f) => f.id === id)?.price ?? 0);
 
 export async function saveActive(session, term) {
@@ -184,7 +193,7 @@ function renderShell(page, title) {
   const locked = FEATURES.filter((f) => !featureOn(f.id)).length;
   const nav = NAV.map((g) => `<div class="nav-group">${g.g}</div>` + g.items.map(([id, label, ic]) => {
     const off = PAGE_FEATURE[id] && !featureOn(PAGE_FEATURE[id]);
-    return `<a class="nav-link${id === page ? " active" : ""}${id === "upgrade" ? " nav-up" : ""}" href="${id}.html"><i class="fas ${ic}"></i>${label}${off ? '<i class="fas fa-lock nav-lock" title="Locked"></i>' : ""}</a>`;
+    return `<a class="nav-link${id === page ? " active" : ""}${id === "upgrade" ? " nav-up" : ""}" href="${id}.html"><i class="fas ${ic}"></i>${label}${off ? `${demoAllowed(PAGE_FEATURE[id]) ? '<span class="nav-demo">Demo</span>' : ""}<i class="fas fa-lock nav-lock" title="Locked"></i>` : ""}</a>`;
   }).join("")).join("");
   const shell = document.createElement("div");
   shell.className = "app";
@@ -221,17 +230,41 @@ export async function initPage(page, title) {
   const user = await new Promise((res) => { const off = onAuthStateChanged(auth, (u) => { off(); res(u); }); });
   if (!user) { location.replace(`index.html?next=${page}.html`); return new Promise(() => {}); }
   state.user = user;
+  const feat = PAGE_FEATURE[page];
   try {
-    await Promise.all([loadClasses(), loadSessions(), loadSchool(), loadFeatures()]);
+    await loadFeatures();
+    // A locked function opened with ?demo=1 runs on sample records only
+    if (feat && !featureOn(feat) && demoAllowed(feat) && new URLSearchParams(location.search).get("demo") === "1") {
+      await loadSchool();
+      startDemo({ uid: user.uid, school: state.school });
+    }
+    await Promise.all([loadClasses(), loadSessions(), loadSchool()]);
     await loadActive();
   } catch (err) { return showFatal(err); }
   document.title = `${title} · ${state.school.name}`;
   renderShell(page, title);
   if (!$("#print-root")) { const r = document.createElement("div"); r.id = "print-root"; document.body.appendChild(r); }
   document.body.classList.add("ready");
-  const feat = PAGE_FEATURE[page];
+  if (demo.on) { enterDemoUI(page, feat); return state; }
   if (feat && !featureOn(feat)) { await renderLocked(feat); return new Promise(() => {}); } // stops the page's own script
   return state;
+}
+
+function enterDemoUI(page, feat) {
+  const f = FEATURES.find((x) => x.id === feat);
+  document.body.classList.add("demo-mode");
+  $("#page").prepend(demoBar({ page, name: esc(f.name), price: money(featurePrice(feat)), upgradeHref: `upgrade.html?f=${feat}`, exitHref: `${page}.html` }));
+  // Links followed during a demo stay inside the demo
+  const keep = (e) => {
+    const a = e.target.closest?.("a[href]"); if (!a || a.closest(".demo-bar")) return;
+    const url = new URL(a.getAttribute("href"), location.href);
+    if (url.origin !== location.origin || a.getAttribute("href").startsWith("#") || a.hasAttribute("download") || url.protocol === "data:") return;
+    const target = url.pathname.split("/").pop().replace(/\.html$/, ""), tf = PAGE_FEATURE[target];
+    if (tf && !featureOn(tf) && demoAllowed(tf)) { url.searchParams.set("demo", "1"); a.href = url.href; }
+    else if (!a.closest(".sidebar")) { e.preventDefault(); toast("That page isn't part of this demo"); }
+  };
+  document.addEventListener("click", keep, true);
+  document.addEventListener("auxclick", keep, true);
 }
 
 /* Friendly "upgrade required" screen shown instead of a function the platform admin has switched off */
@@ -252,6 +285,7 @@ async function renderLocked(id) {
         <p>${esc(f.desc)} This function isn't active for your school yet. Upgrade to start using it, and it opens as soon as your payment is confirmed.</p>
         <ul class="lock-perks">${f.perks.map((p) => `<li><i class="fas fa-circle-check"></i>${esc(p)}</li>`).join("")}</ul>
         ${pending ? `<div class="lock-pending"><i class="fas fa-hourglass-half"></i><div><b>Your payment receipt is being checked</b><span>Sent ${new Date(pending.createdAt).toLocaleDateString()}. We'll unlock this function once it's confirmed.</span></div></div>` : `<div class="lock-price"><small>One-time activation</small><b>${money(featurePrice(id))}</b></div>`}
+        ${demoAllowed(id) ? `<div class="lock-demo"><div><b><i class="fas fa-flask"></i> See it work before you pay</b><span>Try every button on sample pupils. Your school records stay untouched.</span></div><a class="btn btn-primary" href="${location.pathname.split("/").pop() || "dashboard.html"}?demo=1"><i class="fas fa-play"></i> Try the demo</a></div>` : ""}
         <div class="lock-actions"><a class="btn btn-accent" href="upgrade.html?f=${id}"><i class="fas fa-crown"></i> ${pending ? "View my payment" : "Upgrade now"}</a><a class="btn btn-ghost" href="dashboard.html">Back to dashboard</a></div>
       </div></div></div>`;
 }
@@ -283,6 +317,7 @@ export function vid(prefix, key) {
 export const randomId = (prefix) => `${prefix}-${[...crypto.getRandomValues(new Uint8Array(10))].map((b) => (b % 36).toString(36)).join("").toUpperCase()}`;
 /* Saves a small public record (no marks, no payments, no photo) that the QR code opens. Returns the verification URL. */
 export async function registerVerification(id, data) {
+  if (demo.on) id = "DEMO-" + id;   // a demo document can never pass for a real one
   await setDoc(doc(db, "verifications", id), { ...data, school: state.school.name, issuedAt: new Date().toISOString() }, { merge: true });
   return `${VERIFY_BASE}?v=${encodeURIComponent(id)}`;
 }

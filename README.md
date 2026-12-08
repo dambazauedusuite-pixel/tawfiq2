@@ -77,3 +77,9 @@ Deploy with Firebase Hosting (`firebase deploy`) or any static host.
 | "Authentication isn't set up yet" | **Authentication → Get started** once for the project. |
 | "This page was opened as a file" / button does nothing | Serve the folder over http (`python3 -m http.server`) or use Firebase Hosting. |
 | Signed in but "school data couldn't load" | Create the **Firestore database** and publish the rules above. |
+
+## School fee receipt
+Receipts print on one A4 page with a school copy to tear off and a QR code that opens `verify.html`. A receipt that is deleted or cancelled shows as **Cancelled** when scanned. Layout: `js/receipt.js` and the last part of `css/print.css`.
+
+## Demo mode for locked functions
+A locked function offers **Try the demo**. The demo runs on sample pupils kept in the browser (`js/demo.js`); it never reads or writes school records, and every printout is stamped DEMO. Approving a payment (or switching the function on) in the platform console unlocks the real function. The console also has a per-function **Allow staff to try a demo** tick box.

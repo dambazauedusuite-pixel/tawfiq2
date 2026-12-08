@@ -56,3 +56,5 @@
 .req-top{display:flex;justify-content:space-between;gap:.6rem;align-items:center;margin-bottom:.4rem}.req small{color:var(--muted)}
 .req .chips{margin:.4rem 0}.req .chip{padding:.2rem .6rem;font-size:.74rem}
 .req .why{font-size:.84rem;color:var(--red-700);background:var(--red-50);padding:.5rem .7rem;border-radius:8px;margin-top:.4rem}
+
+.fn-try{position:relative;z-index:2;align-self:flex-start;margin-top:.5rem;font-size:.78rem;font-weight:800;color:var(--blue);border:1.5px solid var(--blue);border-radius:99px;padding:.25rem .75rem}.fn-try:hover{background:var(--blue);color:#fff}

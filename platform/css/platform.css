@@ -66,3 +66,5 @@ body.pl-login::after{width:640px;height:640px;left:-240px;bottom:-300px;border:2
 .msg{padding:.75rem .95rem;border-radius:var(--r-sm);font-size:.88rem;font-weight:600;display:flex;gap:.6rem;background:var(--red-50);color:var(--red-700)}.msg.ok{background:var(--ok-100);color:var(--ok)}
 .pl-foot{text-align:center;margin-top:1.2rem;font-size:.78rem;color:var(--muted)}
 .linkbtn{border:0;background:none;color:var(--blue);font-weight:700;padding:0}
+
+.fc-demo{font-size:.82rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:.6rem}

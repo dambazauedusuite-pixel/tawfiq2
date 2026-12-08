@@ -1,4 +1,5 @@
 import { FIREBASE_CONFIG } from "../config.js";
+import { welcome } from "../welcome.js";
 import { auth, signInWithEmailAndPassword, onAuthStateChanged, setPersistence, browserLocalPersistence, browserSessionPersistence } from "../firebase.js";
 
 const $ = (s) => document.querySelector(s);
@@ -44,7 +45,9 @@ async function diagnose(email, pass) {
 const inFrame = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
 const odd = !/^https?:$/.test(location.protocol) || inFrame;
 
-onAuthStateChanged(auth, (u) => { if (u) location.replace(next); });
+// Someone already signed in goes straight through. After pressing "Sign in", the welcome screen handles the move.
+let signingIn = false;
+onAuthStateChanged(auth, (u) => { if (u && !signingIn) location.replace(next); });
 
 $("#toggle-pw").onclick = () => {
   const p = $("#password"), on = p.type === "password";
@@ -57,12 +60,14 @@ form.addEventListener("submit", async (e) => {
   msg.classList.add("hide");
   const email = $("#email").value.trim(), pass = $("#password").value;
   if (!email || !pass) return show("Enter your email and password.");
+  signingIn = true;
   btn.disabled = true; btn.innerHTML = '<span class="loader" style="width:18px;height:18px;border-width:2px"></span> Signing in…';
   try {
     try { await withTimeout(setPersistence(auth, $("#remember").checked ? browserLocalPersistence : browserSessionPersistence), 3000, "persist-timeout"); } catch (e) { console.warn("Persistence skipped:", e.code || e.message); }
-    await withTimeout(signInWithEmailAndPassword(auth, email, pass), 15000, "signin-timeout");
-    location.replace(next);
+    const cred = await withTimeout(signInWithEmailAndPassword(auth, email, pass), 15000, "signin-timeout");
+    welcome(cred?.user, email, next);
   } catch (err) {
+    signingIn = false;
     if (err.code === "signin-timeout" || err.code === "auth/network-request-failed" || err.code === "auth/internal-error" || !ERRORS[err.code]) {
       show("Checking your connection…");
       show(await diagnose(email, pass) + (odd ? " (Tip: this page is running inside a preview/viewer, which often blocks Firebase sign-in.)" : ""));

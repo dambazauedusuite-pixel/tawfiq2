@@ -113,17 +113,6 @@ export function certificateHTML({ name, className, average, session, term, qr })
   </div></div></section>`;
 }
 
-/* ---------- Receipt ---------- */
-export function receiptHTML(r) {
-  const row = (k, v, cls = "") => `<div class="rcpt-row ${cls}"><span>${k}</span><b>${v}</b></div>`;
-  return `<div class="rcpt-wrap"><div class="rcpt">${wm()}
-    <div class="rcpt-head"><img src="${LOGO}" alt=""><div><h2>${esc(sc().name)}</h2>${sc().address ? `<p>${esc(sc().address)}</p>` : ""}${sc().phone ? `<p>Tel: ${esc(sc().phone)}</p>` : ""}</div></div>
-    <div class="rcpt-meta"><div><small>Receipt No</small><b>${esc(r.receiptNo)}</b></div><div style="text-align:right"><small>Date</small><b style="font-family:inherit;color:inherit;font-size:11pt">${esc(r.date)}</b></div></div>
-    ${row("Received From", `<span style="text-transform:uppercase;color:inherit">${esc(r.student)}</span>`)}${row("Class", esc(r.class))}${row("Payment For", esc(r.purpose))}${row("Session", esc(r.session))}${row("Amount", money(r.amount), "amt")}
-    <div class="rcpt-foot"><div>Issued by Admin<br>${new Date().toLocaleString()}</div>${stampHTML("Paid")}</div>
-    <div class="rcpt-dev">${esc(DEV_CREDIT)}</div></div></div>`;
-}
-
 /* ---------- Timetable — A4 landscape ---------- */
 export function timetableHTML(t, { className, session, term }) {
   const head = t.headers.map((h) => `<th>${esc(h)}</th>`).join("");

@@ -1,5 +1,5 @@
 import { initPage, state, $, $$, esc, toast, qrDataURL } from "../core.js";
-import { db, doc, getDoc, setDoc } from "../firebase.js";
+import { db, doc, getDoc, setDoc, updateDoc } from "../firebase.js";
 import { APP_FORM_DEFAULT, APPLY_LINK, APPLY_URL, FIELD_TYPES } from "../config.js";
 
 await initPage("application-settings", "Application Form");
@@ -29,6 +29,14 @@ $("#as-enabled").addEventListener("change", async (e) => { cfg.enabled = e.targe
 $("#lk-copy").onclick = async () => { try { await navigator.clipboard.writeText(APPLY_LINK); toast("Link copied"); } catch { toast("Copy it manually from the box", "error"); } };
 
 /* ---------- Form builder ---------- */
+// Question and step changes are saved at once, so they show on the parents' form without pressing "Save changes"
+let saving = Promise.resolve();
+function saveSteps(msg = "Saved. Parents see the change now.") {
+  const steps = JSON.parse(JSON.stringify(cfg.steps));
+  saving = saving.then(() => updateDoc(ref, { steps, updatedAt: new Date().toISOString() }))
+    .then(() => toast(msg))
+    .catch((e) => { console.error(e); toast("NOT saved. Check your internet, then press Save changes.", "error"); });
+}
 function builder() {
   $("#builder").innerHTML = cfg.steps.map((st, si) => `<div class="bstep"><div class="bstep-h"><span class="bnum">${si + 1}</span><input class="input" data-title="${si}" value="${esc(st.title)}" aria-label="Step ${si + 1} title">
     <div class="bctl"><button class="icon-btn" data-act="st-up" data-si="${si}" title="Move step up"><i class="fas fa-arrow-up"></i></button><button class="icon-btn" data-act="st-down" data-si="${si}" title="Move step down"><i class="fas fa-arrow-down"></i></button><button class="icon-btn" data-act="st-del" data-si="${si}" title="Delete step"><i class="fas fa-trash"></i></button></div></div>
@@ -37,6 +45,7 @@ function builder() {
     <button class="btn btn-soft btn-sm" data-act="f-add" data-si="${si}"><i class="fas fa-plus"></i> Add question</button></div>`).join("");
 }
 $("#builder").addEventListener("input", (e) => { const t = e.target.closest("[data-title]"); if (t) cfg.steps[+t.dataset.title].title = t.value; });
+$("#builder").addEventListener("change", (e) => { if (e.target.closest("[data-title]")) saveSteps(); });
 $("#builder").addEventListener("click", (e) => {
   const b = e.target.closest("[data-act]"); if (!b) return; const si = +b.dataset.si, fi = +b.dataset.fi, S = cfg.steps, act = b.dataset.act;
   if (act === "st-up" && si > 0) [S[si - 1], S[si]] = [S[si], S[si - 1]];
@@ -44,12 +53,12 @@ $("#builder").addEventListener("click", (e) => {
   else if (act === "st-del") { if (S[si].fields.some((f) => f.system)) return toast("This step has questions needed for the student record. Move them first.", "error"); if (!confirm("Delete this step and its questions?")) return; S.splice(si, 1); }
   else if (act === "f-up") { const [f] = S[si].fields.splice(fi, 1); if (fi > 0) S[si].fields.splice(fi - 1, 0, f); else if (si > 0) S[si - 1].fields.push(f); else S[si].fields.unshift(f); }
   else if (act === "f-down") { const [f] = S[si].fields.splice(fi, 1); if (fi < S[si].fields.length) S[si].fields.splice(fi + 1, 0, f); else if (si < S.length - 1) S[si + 1].fields.unshift(f); else S[si].fields.push(f); }
-  else if (act === "f-del") { if (confirm("Remove this question from the form?")) S[si].fields.splice(fi, 1); }
+  else if (act === "f-del") { if (!confirm("Remove this question from the form?")) return; S[si].fields.splice(fi, 1); }
   else if (act === "f-edit") return openEditor(si, fi);
   else if (act === "f-add") return openEditor(si, -1);
-  builder();
+  builder(); saveSteps();
 });
-$("#add-step").onclick = () => { cfg.steps.push({ id: "s" + Date.now().toString(36), title: "New step", fields: [] }); builder(); };
+$("#add-step").onclick = () => { cfg.steps.push({ id: "s" + Date.now().toString(36), title: "New step", fields: [] }); builder(); saveSteps("Step added. Parents see it once it has a question."); };
 
 function openEditor(si, fi) {
   editing = { si, fi }; const f = fi >= 0 ? cfg.steps[si].fields[fi] : { label: "", type: "text", required: false, options: [] };
@@ -65,9 +74,9 @@ $("#fe-form").addEventListener("submit", (e) => {
   const opts = $("#fe-opts").value.split("\n").map((x) => x.trim()).filter(Boolean);
   if (type === "select" && opts.length < 2) return toast("Add at least two choices", "error");
   const base = fi >= 0 ? cfg.steps[si].fields[fi] : { id: "f_" + Math.random().toString(36).slice(2, 8), key: "" };
-  const f = { ...base, label, type, required: $("#fe-req").checked || (base.system && base.required), placeholder: $("#fe-ph").value.trim(), options: type === "select" ? opts : [] };
+  const f = { ...base, label, type, required: $("#fe-req").checked || !!(base.system && base.required), placeholder: $("#fe-ph").value.trim(), options: type === "select" ? opts : [] };
   if (fi >= 0) cfg.steps[si].fields[fi] = f; else cfg.steps[si].fields.push(f);
-  $("#fe-modal").classList.remove("active"); builder();
+  $("#fe-modal").classList.remove("active"); builder(); saveSteps();
 });
 
 /* ---------- Save everything ---------- */

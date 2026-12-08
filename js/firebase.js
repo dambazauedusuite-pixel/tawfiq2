@@ -1,6 +1,9 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 import { getAuth, initializeAuth, indexedDBLocalPersistence, browserLocalPersistence as bLocal, browserSessionPersistence as bSession, inMemoryPersistence } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
-import { getFirestore } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+import {
+  getFirestore, collection, getDocs, addDoc, doc, getDoc, setDoc, updateDoc, deleteDoc, query, where,
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+import { demo, sandbox } from "./demo.js";
 import { FIREBASE_CONFIG } from "./config.js";
 
 export const app = initializeApp(FIREBASE_CONFIG);
@@ -15,6 +18,14 @@ export {
   onAuthStateChanged, signOut, signInWithEmailAndPassword, sendPasswordResetEmail,
   setPersistence, browserLocalPersistence, browserSessionPersistence,
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+// Database calls. In demo mode they are answered by the private sandbox, never by the real database.
+const real = { collection, getDocs, addDoc, doc, getDoc, setDoc, updateDoc, deleteDoc, query, where };
+const wrap = Object.fromEntries(Object.keys(real).map((n) => [n, (...args) => (demo.on ? sandbox : real)[n](...args)]));
+const {
+  collection: dCollection, getDocs: dGetDocs, addDoc: dAddDoc, doc: dDoc, getDoc: dGetDoc,
+  setDoc: dSetDoc, updateDoc: dUpdateDoc, deleteDoc: dDeleteDoc, query: dQuery, where: dWhere,
+} = wrap;
 export {
-  collection, getDocs, addDoc, doc, getDoc, setDoc, updateDoc, deleteDoc, query, where,
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+  dCollection as collection, dGetDocs as getDocs, dAddDoc as addDoc, dDoc as doc, dGetDoc as getDoc,
+  dSetDoc as setDoc, dUpdateDoc as updateDoc, dDeleteDoc as deleteDoc, dQuery as query, dWhere as where,
+};

@@ -110,7 +110,7 @@ export async function recordPayment({ student, session, scope, term, amount, dat
   const purpose = `${label}${balanceAfter > 0 ? " (part payment)" : ""}`;
   const pay = { studentId: student.id, student: student.name, class: student.class, session, scope, term: scope === "term" ? term : "", amount: amt, date, method: method || "Cash", note: note || "", receiptNo, balanceAfter, recordedBy: state.user?.email || "", timestamp: d };
   const ref = await addDoc(collection(db, "fee_payments"), pay);
-  const rcpt = { receiptNo, student: student.name, studentId: student.id, class: student.class, amount: amt, purpose, date, session, timestamp: d, feePaymentId: ref.id, balanceAfter };
+  const rcpt = { receiptNo, student: student.name, studentId: student.id, class: student.class, amount: amt, purpose, date, session, timestamp: d, feePaymentId: ref.id, balanceAfter, method: pay.method };
   await addDoc(collection(db, "receipts"), rcpt);
   return { payment: { id: ref.id, ...pay }, receipt: rcpt, ledger: sessionLedger(student.id, student.class, session, { ...data, payments: [...fresh, { id: ref.id, ...pay }] }) };
 }

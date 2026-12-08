@@ -1,4 +1,5 @@
 import { initPage, $, esc, toast } from "../core.js";
+import { setReceiptStatus } from "../receipt.js";
 import { db, collection, getDocs, doc, getDoc, setDoc, deleteDoc } from "../firebase.js";
 
 await initPage("recycle-bin", "Recycle Bin");
@@ -23,7 +24,7 @@ $("#bin-body").addEventListener("click", async (e) => {
     if (r) {
       const ref = doc(db, "recycle_bin", r.dataset.restore), s = await getDoc(ref); if (!s.exists()) return;
       const { originalCollection, originalId, data } = s.data();
-      await setDoc(doc(db, originalCollection, originalId), data); await deleteDoc(ref); toast("Item restored"); load();
+      await setDoc(doc(db, originalCollection, originalId), data); await deleteDoc(ref); if (originalCollection === "receipts" || originalCollection === "fee_payments") await setReceiptStatus(data, "Valid"); toast("Item restored"); load();
     } else if (p && confirm("Permanently delete this item? This cannot be undone.")) {
       await deleteDoc(doc(db, "recycle_bin", p.dataset.purge)); toast("Deleted permanently"); load();
     }

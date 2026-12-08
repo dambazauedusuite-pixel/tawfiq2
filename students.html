@@ -11,11 +11,12 @@
 <div class="boot"><img src="assets/logo.png" alt="Loading"></div>
 <div id="page-content">
 
-<div class="page-head"><div><h2>Student management</h2><p>Add, search, promote and manage every learner.</p></div>
+<div class="page-head"><div><h2>Student management</h2><p>Add, edit, search, promote and manage every learner. Tick several to edit them together.</p></div>
   <div class="actions"><button class="btn btn-accent" id="open-promote" data-open="promote-modal"><i class="fas fa-arrow-up-right-dots"></i> Promote students</button><button class="btn btn-primary" id="open-promote-all" data-open="promote-all-modal"><i class="fas fa-stairs"></i> Promote all classes</button><button class="btn btn-primary" data-open="add-student-modal"><i class="fas fa-plus"></i> Add student</button></div></div>
 <div class="card flush">
-  <div class="toolbar"><div class="field "><label>Class</label><select class="select" id="filter-class" ></select></div><div class="field "><label>Search</label><input class="input" id="search" placeholder="Search by name…"></div><span class="count-pill" id="count"></span></div>
-  <div class="table-wrap"><table class="tbl table-cards"><thead><tr><th style="width:70px">Photo</th><th>Name</th><th>Class</th><th class="end">Actions</th></tr></thead><tbody id="students-body"></tbody></table></div>
+  <div class="toolbar"><div class="field "><label>Class</label><select class="select" id="filter-class" ></select></div><div class="field "><label>Search</label><input class="input" id="search" placeholder="Search by name…"></div><label class="check sel-all"><input type="checkbox" id="sel-all"> Select all</label><span class="count-pill" id="count"></span></div>
+  <div class="sel-bar hide" id="sel-bar"><b id="sel-count"></b><span class="actions"><button type="button" class="btn btn-primary btn-sm" id="bulk-open"><i class="fas fa-pen-to-square"></i> Edit selected</button><button type="button" class="btn btn-ghost btn-sm" id="sel-clear">Clear</button></span></div>
+  <div class="table-wrap"><table class="tbl table-cards"><thead><tr><th style="width:44px"></th><th style="width:70px">Photo</th><th>Name</th><th>Class</th><th class="end">Actions</th></tr></thead><tbody id="students-body"></tbody></table></div>
 </div>
 <div class="modal" id="add-student-modal"><div class="modal-card">
   <div class="modal-head"><h3>Add new student</h3><button class="icon-btn" data-close="add-student-modal" aria-label="Close"><i class="fas fa-xmark"></i></button></div>
@@ -27,6 +28,24 @@
     <div class="field "><label>Photo (optional)</label><div class="upload"><input type="file" id="new-std-photo" accept="image/*"><p class="hint" style="margin-top:.4rem">Photos are resized automatically.</p></div></div>
     <div class="modal-foot"><button type="button" class="btn btn-ghost" data-close="add-student-modal">Cancel</button><button class="btn btn-primary" type="submit">Save student</button></div>
   </form></div></div>
+<div class="modal" id="edit-modal"><div class="modal-card wide">
+  <div class="modal-head"><h3>Edit student</h3><button class="icon-btn" data-close="edit-modal" aria-label="Close"><i class="fas fa-xmark"></i></button></div>
+  <form id="edit-form" class="form-grid">
+    <div class="form-grid cols-2"><div class="field"><label for="ed-name">Full name</label><input class="input" id="ed-name" required></div><div class="field"><label for="ed-class">Class</label><select class="select" id="ed-class"></select></div></div>
+    <div class="form-grid cols-2"><div class="field"><label for="ed-gender">Gender</label><select class="select" id="ed-gender"><option value="">Select…</option><option>Male</option><option>Female</option></select></div><div class="field"><label for="ed-dob">Date of birth</label><input class="input" type="date" id="ed-dob"></div></div>
+    <div class="form-grid cols-2"><div class="field"><label for="ed-guardian">Parent / guardian</label><input class="input" id="ed-guardian"></div><div class="field"><label for="ed-phone">Guardian phone</label><input class="input" id="ed-phone" inputmode="tel"></div></div>
+    <div class="field"><label for="ed-address">Home address</label><input class="input" id="ed-address"></div>
+    <div class="field"><label for="ed-photo">Replace photo (optional)</label><div class="upload"><input type="file" id="ed-photo" accept="image/*"></div></div>
+    <div class="modal-foot"><button type="button" class="btn btn-ghost" data-close="edit-modal">Cancel</button><button class="btn btn-primary" type="submit">Save changes</button></div>
+  </form></div></div>
+<div class="modal" id="bulk-modal" data-keep><div class="modal-card bulk-card">
+  <div class="modal-head"><h3 id="bulk-title">Edit students</h3><button type="button" class="icon-btn" id="bulk-x" aria-label="Close"><i class="fas fa-xmark"></i></button></div>
+  <div class="bulk-all"><b><i class="fas fa-wand-magic-sparkles"></i> Give everyone the same value</b>
+    <select class="select" id="all-field" aria-label="Detail to change"><option value="class">Class</option><option value="gender">Gender</option><option value="guardian">Parent / guardian</option><option value="phone">Guardian phone</option><option value="address">Home address</option></select>
+    <span id="all-value"></span><button type="button" class="btn btn-soft btn-sm" id="all-apply">Apply to all</button></div>
+  <p class="hint">Or change any pupil's own details below. Changed boxes turn yellow, and nothing is saved until you press Save.</p>
+  <form id="bulk-form"><div id="bulk-rows"></div>
+    <div class="modal-foot"><span id="bulk-sum" class="hint"></span><button type="button" class="btn btn-ghost" id="bulk-cancel">Cancel</button><button class="btn btn-primary" type="submit" id="bulk-save" disabled><i class="fas fa-floppy-disk"></i> Save</button></div></form></div></div>
 <div class="modal" id="promote-modal"><div class="modal-card wide">
   <div class="modal-head"><h3>Promote students</h3><button class="icon-btn" data-close="promote-modal" aria-label="Close"><i class="fas fa-xmark"></i></button></div>
   <div class="form-grid">

@@ -1,4 +1,4 @@
-import { initPage, state, $, $$, esc, toast, qrDataURL, printHTML, vid, randomId, registerVerification, optionsHTML, fileToDataURL } from "../core.js";
+import { initPage, state, $, $$, esc, toast, qrDataURL, printHTML, vid, randomId, registerVerification, optionsHTML, fileToDataURL, demoURL } from "../core.js";
 import { db, collection, getDocs, addDoc, doc, getDoc, updateDoc, deleteDoc } from "../firebase.js";
 import { ackSlipHTML, admissionLetterHTML, recordSheetHTML } from "../templates.js";
 import { APPLY_URL, APPLY_LINK } from "../config.js";
@@ -67,7 +67,7 @@ async function buildAdmission() {
 async function slip() { printHTML(ackSlipHTML(cur, { qr: await qrDataURL(`${APPLY_URL}?no=${encodeURIComponent(cur.appNo)}`, 150), link: APPLY_LINK, requirements: cfg.letter?.requirements || [] })); }
 async function letter() { printHTML(admissionLetterHTML(cur, { qr: await qrDataURL(cur.admission.verifyUrl, 150) })); }
 async function sheet() {
-  if (cur.enrolled) return (location.href = `verify-student.html?id=${cur.studentId}&sheet=1`);
+  if (cur.enrolled) return (location.href = demoURL(`verify-student.html?id=${cur.studentId}&sheet=1`));
   const g = (k) => cur.entries?.find((e) => e.key === k)?.value || "", code = randomId("RS");
   const url = await registerVerification(code, { type: "Student Record Sheet", studentName: cur.studentName, class: cur.className });
   const rec = { student: { name: cur.studentName, class: cur.className, photo: cur.photo, dob: g("dob"), gender: g("gender"), guardian: g("guardianName"), phone: g("guardianPhone"), address: g("address"), idCode: cur.appNo, enrolled: "" }, terms: [], payments: [], totalPaid: 0, overall: { average: 0 } };

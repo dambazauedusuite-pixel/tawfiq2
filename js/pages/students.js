@@ -3,32 +3,51 @@ import { db, collection, getDocs, addDoc, doc, updateDoc, query, where } from ".
 
 await initPage("students", "Students");
 fillClassSelect($("#filter-class"), { all: true });
-["new-std-class", "promote-from", "promote-to"].forEach((id) => fillClassSelect($("#" + id)));
+["new-std-class", "ed-class", "promote-from", "promote-to"].forEach((id) => fillClassSelect($("#" + id)));
 
+let students = [];
+const selected = new Set();
 async function load() {
   const body = $("#students-body");
-  body.innerHTML = '<tr><td colspan="4"><div class="loader" style="margin:1.5rem auto"></div></td></tr>';
+  body.innerHTML = '<tr><td colspan="5"><div class="loader" style="margin:1.5rem auto"></div></td></tr>';
   const cls = $("#filter-class").value;
   const snap = await getDocs(cls === "All" ? collection(db, "students") : query(collection(db, "students"), where("class", "==", cls)));
   const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => a.name.localeCompare(b.name));
+  students = rows;
+  selected.forEach((id) => { if (!rows.some((r) => r.id === id)) selected.delete(id); });
   $("#count").textContent = `${rows.length} student${rows.length === 1 ? "" : "s"}`;
   body.innerHTML = rows.length ? rows.map((s) => `
-    <tr>
+    <tr data-id="${s.id}">
+      <td data-label=""><input type="checkbox" class="row-pick" value="${s.id}" aria-label="Select ${esc(s.name)}" ${selected.has(s.id) ? "checked" : ""}></td>
       <td data-label=""><div class="mini-avatar">${s.photo ? `<img src="${s.photo}" alt="">` : esc(s.name[0] || "?")}</div></td>
       <td data-label="Name"><b>${esc(s.name)}</b></td>
       <td data-label="Class"><span class="badge">${esc(s.class)}</span></td>
-      <td class="end" data-label=""><a class="icon-btn" href="verify-student.html?id=${s.id}" title="View full record"><i class="fas fa-id-card"></i></a><button class="icon-btn danger" data-del="${s.id}" title="Move to recycle bin"><i class="fas fa-trash"></i></button></td>
-    </tr>`).join("") : '<tr><td colspan="4"><div class="empty"><i class="fas fa-user-graduate"></i>No students found</div></td></tr>';
+      <td class="end" data-label=""><a class="icon-btn" href="verify-student.html?id=${s.id}" title="View full record"><i class="fas fa-id-card"></i></a><button class="icon-btn" data-edit="${s.id}" title="Edit details"><i class="fas fa-pen"></i></button><button class="icon-btn danger" data-del="${s.id}" title="Move to recycle bin"><i class="fas fa-trash"></i></button></td>
+    </tr>`).join("") : '<tr><td colspan="5"><div class="empty"><i class="fas fa-user-graduate"></i>No students found</div></td></tr>';
   search();
 }
 function search() {
   const t = $("#search").value.toLowerCase();
   $$("#students-body tr").forEach((r) => (r.style.display = r.textContent.toLowerCase().includes(t) ? "" : "none"));
+  selection();
 }
-$("#filter-class").onchange = load;
+const visiblePicks = () => $$("#students-body tr").filter((r) => r.style.display !== "none").map((r) => $(".row-pick", r)).filter(Boolean);
+function selection() {
+  const shown = visiblePicks(), on = shown.filter((c) => c.checked).length;
+  $("#sel-all").checked = shown.length > 0 && on === shown.length;
+  $("#sel-all").indeterminate = on > 0 && on < shown.length;
+  $("#sel-bar").classList.toggle("hide", !selected.size);
+  $("#sel-count").textContent = `${selected.size} student${selected.size === 1 ? "" : "s"} selected`;
+}
+$("#filter-class").onchange = () => { selected.clear(); load(); };
 $("#search").oninput = search;
 
+const pickRow = (c, on) => { c.checked = on; selected[on ? "add" : "delete"](c.value); };
+$("#students-body").addEventListener("change", (e) => { const c = e.target.closest(".row-pick"); if (c) { pickRow(c, c.checked); selection(); } });
+$("#sel-all").onchange = (e) => { const on = e.target.checked; visiblePicks().forEach((c) => pickRow(c, on)); selection(); };
+$("#sel-clear").onclick = () => { selected.clear(); $$(".row-pick").forEach((c) => (c.checked = false)); selection(); };
 $("#students-body").addEventListener("click", async (e) => {
+  const ed = e.target.closest("[data-edit]"); if (ed) return openEdit(ed.dataset.edit);
   const b = e.target.closest("[data-del]"); if (!b || !confirm("Move this student to the recycle bin?")) return;
   await softDelete("students", b.dataset.del); toast("Student moved to recycle bin"); load();
 });
@@ -42,6 +61,88 @@ $("#create-student-form").addEventListener("submit", async (e) => {
     toast("Student added"); closeModal("add-student-modal"); e.target.reset(); load();
   } catch (err) { console.error(err); toast("Could not add student", "error"); }
   btn.disabled = false;
+});
+
+/* ---------- Edit one student ---------- */
+const TEXT = ["name", "class", "gender", "dob", "guardian", "phone", "address"];
+const valueOf = (st, k) => String(st[k] ?? "");
+// Only the details that were actually changed are written
+const changesFor = (st, read) => Object.fromEntries(TEXT.map((k) => [k, read(k).trim()]).filter(([k, v]) => v !== valueOf(st, k).trim()));
+// Keeps an unusual stored value (an old class, for example) selectable, so opening the editor never changes it
+const keepOption = (sel, v) => { if (v && ![...sel.options].some((o) => o.value === v)) sel.add(new Option(v, v)); sel.value = v; };
+let editingId = null;
+function openEdit(id) {
+  const st = students.find((x) => x.id === id); if (!st) return;
+  editingId = id; $("#edit-form").reset();
+  TEXT.forEach((k) => { const el = $("#ed-" + k); if (el.tagName === "SELECT") keepOption(el, valueOf(st, k)); else el.value = valueOf(st, k); });
+  $("#edit-modal").classList.add("active");
+}
+$("#edit-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const st = students.find((x) => x.id === editingId), btn = e.submitter; btn.disabled = true;
+  try {
+    const data = changesFor(st, (k) => $("#ed-" + k).value);
+    if (data.name === "") throw new Error("empty-name");
+    const f = $("#ed-photo").files[0]; if (f) data.photo = await fileToDataURL(f);
+    if (Object.keys(data).length) { await updateDoc(doc(db, "students", st.id), data); toast("Student details saved"); load(); }
+    closeModal("edit-modal");
+  } catch (err) { console.error(err); toast(err.message === "empty-name" ? "The name cannot be empty" : "Could not save changes", "error"); }
+  btn.disabled = false;
+});
+
+/* ---------- Edit many students at once ---------- */
+let batch = [];
+const classOptions = (v) => [...new Set(["", ...state.classes, v])].map((c) => `<option value="${esc(c)}"${c === v ? " selected" : ""}>${c ? esc(c) : "Select…"}</option>`).join("");
+const genderOptions = (v) => [...new Set(["", "Male", "Female", v])].map((g) => `<option value="${esc(g)}"${g === v ? " selected" : ""}>${g ? esc(g) : "Select…"}</option>`).join("");
+const LABEL = { name: "Full name", class: "Class", gender: "Gender", dob: "Date of birth", guardian: "Parent / guardian", phone: "Guardian phone", address: "Home address" };
+function cellHTML(st, k) {
+  const v = valueOf(st, k), attr = `data-k="${k}"`;
+  const input = k === "class" ? `<select class="select" ${attr}>${classOptions(v)}</select>`
+    : k === "gender" ? `<select class="select" ${attr}>${genderOptions(v)}</select>`
+    : `<input class="input" ${attr} type="${k === "dob" ? "date" : "text"}" value="${esc(v)}" ${k === "name" ? "required" : ""} ${k === "phone" ? 'inputmode="tel"' : ""}>`;
+  return `<label class="bk-${k}"><small>${LABEL[k]}</small>${input}</label>`;
+}
+$("#bulk-open").onclick = () => {
+  batch = students.filter((x) => selected.has(x.id)); if (!batch.length) return;
+  $("#bulk-title").textContent = `Edit ${batch.length} student${batch.length === 1 ? "" : "s"}`;
+  $("#bulk-rows").innerHTML = batch.map((st, i) => `<fieldset class="bk" data-i="${i}"><legend>${i + 1}. ${esc(st.name)}</legend>${TEXT.map((k) => cellHTML(st, k)).join("")}</fieldset>`).join("");
+  allValueInput(); markChanges(); $("#bulk-modal").classList.add("active");
+};
+function allValueInput() {
+  const k = $("#all-field").value;
+  $("#all-value").innerHTML = k === "class" ? `<select class="select" id="all-input">${classOptions("")}</select>` : k === "gender" ? `<select class="select" id="all-input">${genderOptions("")}</select>` : `<input class="input" id="all-input" placeholder="New ${LABEL[k].toLowerCase()}">`;
+}
+$("#all-field").onchange = allValueInput;
+$("#all-apply").onclick = () => {
+  const k = $("#all-field").value, v = $("#all-input").value.trim();
+  if (!v) return toast("Choose or type the new value first", "error");
+  $$(`#bulk-rows [data-k="${k}"]`).forEach((el) => (el.value = v));
+  markChanges(); toast("Filled in. Check, then press Save.");
+};
+function pending() {
+  return $$("#bulk-rows .bk").map((row) => { const st = batch[+row.dataset.i]; return { st, row, data: changesFor(st, (k) => $(`[data-k="${k}"]`, row).value) }; }).filter((x) => Object.keys(x.data).length);
+}
+function markChanges() {
+  $$("#bulk-rows .bk").forEach((row) => $$("[data-k]", row).forEach((el) => el.classList.toggle("changed", el.value.trim() !== valueOf(batch[+row.dataset.i], el.dataset.k).trim())));
+  const n = pending().length;
+  $("#bulk-sum").textContent = n ? `${n} student${n === 1 ? "" : "s"} changed` : "No changes yet";
+  $("#bulk-save").disabled = !n;
+}
+$("#bulk-rows").addEventListener("input", markChanges);
+$("#bulk-rows").addEventListener("change", markChanges);
+const closeBulk = () => { if (!pending().length || confirm("Close without saving your changes?")) closeModal("bulk-modal"); };
+$("#bulk-x").onclick = $("#bulk-cancel").onclick = closeBulk;
+$("#bulk-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const list = pending(); if (!list.length) return;
+  if (list.some((x) => x.data.name === "")) return toast("A name cannot be empty", "error");
+  if (!confirm(`Save changes to ${list.length} student${list.length === 1 ? "" : "s"}?`)) return;
+  const btn = $("#bulk-save"); btn.disabled = true;
+  let done = 0;
+  try {
+    for (const part of chunks(list, 25)) await Promise.all(part.map(async (x) => { await updateDoc(doc(db, "students", x.st.id), x.data); Object.assign(x.st, x.data); done++; }));
+    toast(`${done} student${done === 1 ? "" : "s"} updated`); closeModal("bulk-modal"); selected.clear(); load();
+  } catch (err) { console.error(err); toast(`Only ${done} of ${list.length} saved. Press Save to try the rest.`, "error"); markChanges(); load(); }
 });
 
 /* Promote */
