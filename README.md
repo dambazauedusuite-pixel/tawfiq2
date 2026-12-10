@@ -90,3 +90,9 @@ A locked function offers **Try the demo**. The demo runs on sample pupils kept i
 - Students can only read their own report cards, payments, receipts and statement. They can never open staff pages.
 - Staff: on the **Students** page the key button resets a student's password.
 - **Firebase set-up:** publish `firestore.rules`, keep Email/Password sign-in ON, and keep Authentication -> Settings -> User actions -> "Enable create (sign-up)" ON (students create their own account). Because sign-up is on, anyone could register an ordinary email address and be treated as staff. To prevent that, publish `firestore.rules.strict-staff` instead and add one document `staff_users/{UID}` in the console for each staff member (UIDs are in Authentication -> Users).
+
+## Paying school fees online (students)
+- **Settings -> School bank account:** enter the bank name, account number and account name. Students see it on their Fees page under "Pay school fees".
+- A student sends the amount, date and a photo of the bank receipt. It stays **pending** and does not change the fee balance.
+- **Payment Proofs** (Administration menu): open the receipt picture, then **Approve** (this records the payment and creates the normal receipt) or **Reject** with a reason the student can read. The dashboard shows a notice when payments are waiting.
+- Publish the new `firestore.rules` (it adds `payment_proofs`).

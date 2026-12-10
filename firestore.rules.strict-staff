@@ -94,6 +94,13 @@ service cloud.firestore {
       allow read: if isStaff() || (isStudent() && resource.data.studentId == mySid());
       allow write: if isStaff();
     }
+    // Fees a student says they paid by bank transfer. They wait here as "pending" until the school approves (or rejects) them.
+    match /payment_proofs/{id} {
+      allow read: if isStaff() || (isStudent() && resource.data.studentId == mySid());
+      allow create: if isStudent() && request.resource.data.studentId == mySid() && request.resource.data.status == 'pending'
+        && request.resource.data.amount is number && request.resource.data.amount > 0;
+      allow update, delete: if isStaff();
+    }
     // Shared school information that a signed-in student may read (no pupil records)
     match /fee_structures/{id} { allow read: if signedIn(); allow write: if isStaff(); }
     match /sessions/{id}       { allow read: if signedIn(); allow write: if isStaff(); }

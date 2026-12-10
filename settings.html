@@ -28,6 +28,12 @@
       <p class="hint">Sign on plain white paper, take a clear photo and upload it. It appears on report cards, certificates and transcripts. Press “Save profile” to keep it.</p></div></div></div>
     <div class="form-grid cols-2"><div class="field "><label>Phone</label><input class="input" id="sc-phone" placeholder="+234 …"></div><div class="field "><label>Email</label><input class="input" type="email" id="sc-email"></div></div>
     <div><button class="btn btn-primary" type="submit"><i class="fas fa-floppy-disk"></i> Save profile</button></div></form></div>
+<div class="card" style="margin-bottom:1.25rem"><h3><i class="fas fa-building-columns"></i> School bank account <span class="hint" style="font-family:var(--font);font-weight:500">· students see this when they pay school fees online</span></h3>
+  <form id="bank-form" class="form-grid">
+    <div class="form-grid cols-2"><div class="field"><label>Bank name</label><input class="input" id="bk-bank" placeholder="e.g. First Bank" required></div><div class="field"><label>Account number</label><input class="input" id="bk-number" inputmode="numeric" maxlength="20" placeholder="10-digit account number" required></div></div>
+    <div class="field"><label>Account name</label><input class="input" id="bk-name" placeholder="Name on the account" required></div>
+    <div class="field"><label>Instructions for parents <span class="hint">(optional)</span></label><textarea class="input" id="bk-note" rows="2" placeholder="e.g. Use the student's name as the transfer narration, then upload your receipt."></textarea></div>
+    <div><button class="btn btn-primary" type="submit"><i class="fas fa-floppy-disk"></i> Save account</button></div></form></div>
 <div class="card" style="margin-bottom:1.25rem"><h3><i class="fas fa-calendar"></i> Sessions &amp; terms</h3>
   <form class="inline-form" id="add-session-form"><input class="input" id="new-session" placeholder="e.g. 2027/2028" required><button class="btn btn-primary" type="submit">Add session</button></form>
   <div class="form-grid cols-2" id="sessions-list"></div></div>
