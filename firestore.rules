@@ -3,56 +3,104 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     function signedIn() { return request.auth != null; }
+    // Student accounts sign in with a private address built from the Student ID. They are never school staff.
+    function isStudent() { return signedIn() && request.auth.token.email != null && request.auth.token.email.matches('.*@students\\.daruttaufiq\\.app'); }
+    function isStaff() { return signedIn() && !isStudent(); }
+    function mySid() { return get(/databases/$(database)/documents/student_accounts/$(request.auth.uid)).data.studentId; }
     // A platform administrator is any user whose UID has a document in /platform_admins (created by you in the Firebase console only)
     function isPlatformAdmin() {
-      return signedIn() && exists(/databases/$(database)/documents/platform_admins/$(request.auth.uid));
+      return isStaff() && exists(/databases/$(database)/documents/platform_admins/$(request.auth.uid));
     }
 
     // ---- Platform console (school staff can never write here) ----
     match /platform_admins/{uid} {
-      allow get: if signedIn() && request.auth.uid == uid;   // you can only check yourself
+      allow get: if isStaff() && request.auth.uid == uid;    // you can only check yourself
       allow list, write: if false;                            // admins are added in the console, never from the app
     }
     match /platform_config/public { allow read: if true; allow write: if isPlatformAdmin(); }   // tells the public apply page if the function is on
     match /platform_config/{docId} {
-      allow read: if signedIn();                              // school reads which functions are on + the account number
+      allow read: if isStaff();                               // school reads which functions are on + the account number
       allow write: if isPlatformAdmin();
     }
     match /upgrade_requests/{id} {
-      allow create: if signedIn() && request.resource.data.uid == request.auth.uid && request.resource.data.status == 'pending';
-      allow read: if isPlatformAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isStaff() && request.resource.data.uid == request.auth.uid && request.resource.data.status == 'pending';
+      allow read: if isPlatformAdmin() || (isStaff() && resource.data.uid == request.auth.uid);
       allow update, delete: if isPlatformAdmin();
     }
 
     // ---- Public (limited) ----
-    match /settings/school { allow read: if true; allow write: if signedIn(); }                                     // contact details on the home page
-    match /verifications/{id} { allow get: if true; allow list: if false; allow write: if signedIn(); }           // QR check, one document at a time
+    match /settings/school { allow read: if true; allow write: if isStaff(); }                                      // contact details on the home page
+    match /verifications/{id} { allow get: if true; allow list: if false; allow write: if isStaff(); }            // QR check, one document at a time
 
     // ---- Online applications ----
-    match /application_config/{id} { allow read: if true; allow write: if signedIn(); }           // the public form needs its fields and classes
+    match /application_config/{id} { allow read: if true; allow write: if isStaff(); }            // the public form needs its fields and classes
     match /applications/{id} {
       allow create: if request.resource.data.status == 'pending' && request.resource.data.appNo == id && !('adminComment' in request.resource.data) && !('admission' in request.resource.data);
       allow get: if true;                      // the random application number acts as the key for "check status"
-      allow list, delete: if signedIn();
-      allow update: if signedIn()
+      allow list, delete: if isStaff();
+      allow update: if isStaff()
         // the applicant may only send back corrections the school asked for (status and decision can never be changed from here)
         || (resource.data.corrections.open == true
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['studentName','className','photo','entries','correctedAt','corrections'])
             && request.resource.data.corrections.open == false);
     }
 
-    // ---- School data (signed-in school staff only) ----
-    match /settings/{docId}    { allow read, write: if signedIn(); }
-    match /classes/{id}        { allow read, write: if signedIn(); }
-    match /sessions/{id}       { allow read, write: if signedIn(); }
-    match /students/{id}       { allow read, write: if signedIn(); }
-    match /subjects/{id}       { allow read, write: if signedIn(); }
-    match /marks/{id}          { allow read, write: if signedIn(); }
-    match /receipts/{id}       { allow read, write: if signedIn(); }
-    match /fee_structures/{id} { allow read, write: if signedIn(); }
-    match /fee_payments/{id}   { allow read, write: if signedIn(); }
-    match /fee_discounts/{id}  { allow read, write: if signedIn(); }
-    match /timetable/{id}      { allow read, write: if signedIn(); }
-    match /recycle_bin/{id}    { allow read, write: if signedIn(); }
+    // ---- Student sign-in ----
+    // One small public card per Student ID: it only says whether the ID exists and whether a password has been set.
+    match /student_index/{idCode} {
+      allow get: if true;
+      allow list: if isStaff();
+      allow write: if isStaff();
+      // a student claims their ID once, by creating their account document in the same batch
+      allow update: if isStudent() && resource.data.claimed == false && request.resource.data.claimed == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimed','claimedAt','uid'])
+        && request.resource.data.uid == request.auth.uid
+        && existsAfter(/databases/$(database)/documents/student_accounts/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/student_accounts/$(request.auth.uid)).data.studentId == resource.data.sid;
+    }
+    match /student_accounts/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isStaff());
+      allow list, update: if isStaff();
+      allow delete: if isStaff();
+      // the account address must be exactly the one made from this Student ID and its current reset number
+      allow create: if isStudent() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['studentId','idCode','createdAt'])
+        && get(/databases/$(database)/documents/student_index/$(request.resource.data.idCode)).data.sid == request.resource.data.studentId
+        && get(/databases/$(database)/documents/student_index/$(request.resource.data.idCode)).data.claimed == false
+        && request.auth.token.email == request.resource.data.idCode.lower() + '.g' + string(get(/databases/$(database)/documents/student_index/$(request.resource.data.idCode)).data.gen) + '@students.daruttaufiq.app';
+    }
+
+    // ---- School data ----
+    // A student can read only their own records. Staff can do everything.
+    match /students/{id} {
+      allow get: if isStaff() || (isStudent() && id == mySid());
+      allow list, write: if isStaff();
+    }
+    match /marks/{id} {
+      allow read: if isStaff() || (isStudent() && resource.data.studentId == mySid());
+      allow write: if isStaff();
+    }
+    match /receipts/{id} {
+      allow read: if isStaff() || (isStudent() && resource.data.studentId == mySid());
+      allow write: if isStaff();
+    }
+    match /fee_payments/{id} {
+      allow read: if isStaff() || (isStudent() && resource.data.studentId == mySid());
+      allow write: if isStaff();
+    }
+    match /fee_discounts/{id} {
+      allow read: if isStaff() || (isStudent() && resource.data.studentId == mySid());
+      allow write: if isStaff();
+    }
+    // Shared school information that a signed-in student may read (no pupil records)
+    match /fee_structures/{id} { allow read: if signedIn(); allow write: if isStaff(); }
+    match /sessions/{id}       { allow read: if signedIn(); allow write: if isStaff(); }
+    match /settings/{docId}    { allow read: if signedIn(); allow write: if isStaff(); }
+    match /classes/{id}        { allow read: if signedIn(); allow write: if isStaff(); }
+
+    // ---- Staff only ----
+    match /subjects/{id}       { allow read, write: if isStaff(); }
+    match /timetable/{id}      { allow read, write: if isStaff(); }
+    match /recycle_bin/{id}    { allow read, write: if isStaff(); }
   }
 }

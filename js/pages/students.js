@@ -1,12 +1,18 @@
 import { initPage, state, $, $$, esc, toast, fillClassSelect, fileToDataURL, softDelete, closeModal } from "../core.js";
 import { db, collection, getDocs, addDoc, doc, updateDoc, query, where } from "../firebase.js";
+import { ensureStudentLogins, resetStudentLogin, idCodeOf } from "../student-lib.js";
 
 await initPage("students", "Students");
 fillClassSelect($("#filter-class"), { all: true });
 ["new-std-class", "ed-class", "promote-from", "promote-to"].forEach((id) => fillClassSelect($("#" + id)));
 
-let students = [];
+let students = [], cards = new Map(), cardsReady = false;
 const selected = new Set();
+// every student gets a sign-in card, so they can create a password with their Student ID
+async function syncLogins() {
+  try { cards = await ensureStudentLogins((await getDocs(collection(db, "students"))).docs.map((d) => ({ id: d.id }))); } catch (e) { console.warn("Student sign-in cards not ready", e); }
+  cardsReady = true; if (students.length) load();
+}
 async function load() {
   const body = $("#students-body");
   body.innerHTML = '<tr><td colspan="5"><div class="loader" style="margin:1.5rem auto"></div></td></tr>';
@@ -20,9 +26,9 @@ async function load() {
     <tr data-id="${s.id}">
       <td data-label=""><input type="checkbox" class="row-pick" value="${s.id}" aria-label="Select ${esc(s.name)}" ${selected.has(s.id) ? "checked" : ""}></td>
       <td data-label=""><div class="mini-avatar">${s.photo ? `<img src="${s.photo}" alt="">` : esc(s.name[0] || "?")}</div></td>
-      <td data-label="Name"><b>${esc(s.name)}</b></td>
+      <td data-label="Name"><b>${esc(s.name)}</b><small class="sid">${idCodeOf(s.id)}${cards.get(idCodeOf(s.id))?.claimed ? " · login active" : ""}</small></td>
       <td data-label="Class"><span class="badge">${esc(s.class)}</span></td>
-      <td class="end" data-label=""><a class="icon-btn" href="verify-student.html?id=${s.id}" title="View full record"><i class="fas fa-id-card"></i></a><button class="icon-btn" data-edit="${s.id}" title="Edit details"><i class="fas fa-pen"></i></button><button class="icon-btn danger" data-del="${s.id}" title="Move to recycle bin"><i class="fas fa-trash"></i></button></td>
+      <td class="end" data-label=""><a class="icon-btn" href="verify-student.html?id=${s.id}" title="View full record"><i class="fas fa-id-card"></i></a><button class="icon-btn" data-reset="${s.id}" title="Student login: ${cards.get(idCodeOf(s.id))?.claimed ? "active" : "not set up yet"}. Click to reset the password"><i class="fas fa-key"></i></button><button class="icon-btn" data-edit="${s.id}" title="Edit details"><i class="fas fa-pen"></i></button><button class="icon-btn danger" data-del="${s.id}" title="Move to recycle bin"><i class="fas fa-trash"></i></button></td>
     </tr>`).join("") : '<tr><td colspan="5"><div class="empty"><i class="fas fa-user-graduate"></i>No students found</div></td></tr>';
   search();
 }
@@ -209,4 +215,11 @@ $("#pa-undo").onclick = async () => {
   try { await applyMoves(lastMove.map((m) => ({ id: m.id, to: m.from }))); lastMove = null; $("#pa-undo").classList.add("hide"); toast("Promotion undone"); load(); loadLadder(); }
   catch (err) { console.error(err); toast("Could not undo", "error"); }
 };
-load();
+$("#students-body").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-reset]"); if (!b) return;
+  const s = students.find((x) => x.id === b.dataset.reset); if (!s) return;
+  const on = cards.get(idCodeOf(s.id))?.claimed;
+  if (!confirm(`${on ? "Reset the login of" : "Re-open the first-time login for"} ${s.name} (${idCodeOf(s.id)})?\n\nThe old password will stop working. ${s.name.split(" ")[0]} then signs in with the Student ID and creates a new password.`)) return;
+  try { await resetStudentLogin(s.id); toast("Login reset. The student can create a new password now."); await syncLogins(); } catch (err) { console.error(err); toast("Could not reset the login", "error"); }
+});
+load(); syncLogins();

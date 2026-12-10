@@ -47,7 +47,7 @@ const odd = !/^https?:$/.test(location.protocol) || inFrame;
 
 // Someone already signed in goes straight through. After pressing "Sign in", the welcome screen handles the move.
 let signingIn = false;
-onAuthStateChanged(auth, (u) => { if (u && !signingIn) location.replace(next); });
+onAuthStateChanged(auth, (u) => { if (u && !signingIn) location.replace(u.email?.toLowerCase().endsWith("@students.daruttaufiq.app") ? "student.html" : next); });
 
 $("#toggle-pw").onclick = () => {
   const p = $("#password"), on = p.type === "password";

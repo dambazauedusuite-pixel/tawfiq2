@@ -1,0 +1,19 @@
+/* Student sign-in: builds on the shared auth layout (index.css) */
+.stu-auth .steps{list-style:none;display:flex;gap:.5rem;margin:0 0 1.2rem;padding:0;font-size:.78rem;font-weight:700;color:var(--muted)}
+.stu-auth .steps li{display:flex;align-items:center;gap:.45rem;padding:.3rem .7rem .3rem .3rem;border-radius:99px;background:var(--sand);transition:.3s var(--ease)}
+.stu-auth .steps i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--muted);font-size:.72rem}
+.stu-auth .steps li.on{background:var(--blue);color:#fff}.stu-auth .steps li.on i{background:#fff;color:var(--blue)}
+.stu-auth .steps li.done{background:var(--ok-100);color:var(--ok)}.stu-auth .steps li.done i{background:var(--ok);color:#fff}
+.stu-auth section{animation:rise .5s var(--ease) both}
+.id-input{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1.25rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;text-align:center;padding-top:.9rem;padding-bottom:.9rem}
+.who{display:flex;align-items:center;gap:.8rem;padding:.7rem .9rem;border:1.5px dashed var(--line);border-radius:var(--r);background:#fff;margin-bottom:1.1rem}
+.who .av{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:1.1rem;flex:none}
+.who b{display:block;font-family:ui-monospace,Menlo,monospace;letter-spacing:.1em}.who small{color:var(--muted)}
+.meter{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:.5rem}
+.meter span{height:5px;border-radius:9px;background:var(--line);transition:background .25s}
+.meter[data-s="1"] span:nth-child(-n+1){background:var(--red)}
+.meter[data-s="2"] span:nth-child(-n+2){background:#D98A1F}
+.meter[data-s="3"] span:nth-child(-n+3){background:#7BA02B}
+.meter[data-s="4"] span{background:var(--ok)}
+.btn-block{width:100%}.stu-auth .back{margin-top:-.2rem}
+.stu-auth .staff-link{margin-top:1.2rem}

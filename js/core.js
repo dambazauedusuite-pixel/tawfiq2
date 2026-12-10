@@ -2,6 +2,7 @@
 import { auth, db, onAuthStateChanged, signOut, collection, getDocs, addDoc, doc, getDoc, setDoc, deleteDoc, query, where } from "./firebase.js";
 import { NAV, LOGO, SCHOOL_DEFAULTS, DEFAULT_CLASSES, DEFAULT_TERMS, VERIFY_BASE, FEATURES, PAGE_FEATURE } from "./config.js";
 import { demo, startDemo, demoBar } from "./demo.js";
+import { isStudentUser } from "./student-lib.js";
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -229,6 +230,7 @@ function renderShell(page, title) {
 export async function initPage(page, title) {
   const user = await new Promise((res) => { const off = onAuthStateChanged(auth, (u) => { off(); res(u); }); });
   if (!user) { location.replace(`index.html?next=${page}.html`); return new Promise(() => {}); }
+  if (isStudentUser(user)) { location.replace("student.html"); return new Promise(() => {}); }   // students never see staff pages
   state.user = user;
   const feat = PAGE_FEATURE[page];
   try {

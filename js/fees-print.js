@@ -39,7 +39,7 @@ function frame({ tag, label, summary, pages, code, qr }) {
     <div class="sl-sum">${summary.map(cell).join("")}</div>`;
   const mini = `<header class="sl-mini"><img src="${LOGO}" alt=""><b>${esc(sc().name)}</b><span>${esc(label)}</span></header>`;
   return pages.map((p, i) => `<section class="doc a4l sl">${wm()}<div class="sl-body">${i === 0 ? head : mini}${p.join("")}</div>
-    <footer class="sl-foot"><span>Doc No. <b>${esc(code)}</b> · ${esc(sc().name)}</span><span>Page ${i + 1} of ${pages.length}</span><span class="v"><img src="${qr}" alt="">Scan to verify this statement</span></footer></section>`).join("");
+    <footer class="sl-foot"><span>Doc No. <b>${esc(code)}</b> · ${esc(sc().name)}</span><span>Page ${i + 1} of ${pages.length}</span><span class="v">${qr ? `<img src="${qr}" alt="">Scan to verify this statement` : "Student copy"}</span></footer></section>`).join("");
 }
 export const FIRST_PAGE_USED = 46;
 

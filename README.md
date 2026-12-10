@@ -83,3 +83,10 @@ Receipts print on one A4 page with a school copy to tear off and a QR code that 
 
 ## Demo mode for locked functions
 A locked function offers **Try the demo**. The demo runs on sample pupils kept in the browser (`js/demo.js`); it never reads or writes school records, and every printout is stamped DEMO. Approving a payment (or switching the function on) in the platform console unlocks the real function. The console also has a per-function **Allow staff to try a demo** tick box.
+
+
+## Student portal (student-login.html, student.html)
+- Students open **student-login.html** (linked from the school website), type their Student ID (shown on receipts and under each name on the Students page, e.g. DA-AB12CD), then create a password the first time.
+- Students can only read their own report cards, payments, receipts and statement. They can never open staff pages.
+- Staff: on the **Students** page the key button resets a student's password.
+- **Firebase set-up:** publish `firestore.rules`, keep Email/Password sign-in ON, and keep Authentication -> Settings -> User actions -> "Enable create (sign-up)" ON (students create their own account). Because sign-up is on, anyone could register an ordinary email address and be treated as staff. To prevent that, publish `firestore.rules.strict-staff` instead and add one document `staff_users/{UID}` in the console for each staff member (UIDs are in Authentication -> Users).

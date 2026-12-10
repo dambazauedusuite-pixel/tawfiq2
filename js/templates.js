@@ -59,8 +59,8 @@ export function reportCardHTML(d, ctx) {
     <div class="rc-info">
       <div style="grid-column:span 2"><b>Name:</b><span style="text-transform:uppercase;font-weight:700">${esc(s.name)}</span></div>
       <div><b>Class:</b>${esc(s.class)}</div>
-      <div><b>Session:</b>${esc(session)}</div><div><b>Term:</b>${esc(term)}</div><div><b>No. in Class:</b>${classSize}</div>
-      <div><b>Position:</b>${d.marks.length ? ordinal(d.position) : "—"}</div>
+      <div><b>Session:</b>${esc(session)}</div><div><b>Term:</b>${esc(term)}</div><div><b>No. in Class:</b>${classSize || "—"}</div>
+      <div><b>Position:</b>${d.marks.length && d.position ? ordinal(d.position) : "—"}</div>
       <div style="grid-column:span 2"><b>Class of Result:</b><span class="tier">${esc(d.tier)}</span></div>
     </div>
     <table class="rc-table" style="--rh:${rh}mm">
@@ -81,7 +81,7 @@ export function reportCardHTML(d, ctx) {
     <div class="rc-sign">
       <div class="col"><div class="line">${esc(nextTerm || "—")}</div>Next Term Begins</div>
       <div class="col">${stampHTML(`${esc(sc().name)}<em>Approved</em>Official`)}<div class="line">${sigImg()}</div>${princLabel()}</div>
-      <div class="qr"><img src="${qr}" alt="QR">Scan to verify</div>
+      <div class="qr">${qr ? `<img src="${qr}" alt="QR">Scan to verify` : "Student copy"}</div>
     </div>
     <footer class="rc-foot"><b>NOTICE TO PARENTS:</b> Keep this report card safe. It is required for next term registration.<span>${esc(DEV_CREDIT)}</span></footer>
   </div></div></section>`;

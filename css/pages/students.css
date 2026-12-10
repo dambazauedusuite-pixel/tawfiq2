@@ -28,3 +28,4 @@
 #bulk-form .modal-foot{position:sticky;bottom:-1.5rem;background:#fff;padding:.8rem 0;align-items:center}#bulk-sum{margin-right:auto}
 @media(max-width:860px){.bk{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.bk{grid-template-columns:1fr}.bk-address{grid-column:auto}}
+.sid{display:block;color:var(--muted);font-size:.72rem;font-family:ui-monospace,Menlo,monospace;letter-spacing:.05em}

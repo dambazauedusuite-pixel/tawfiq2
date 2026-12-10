@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 import { getAuth, initializeAuth, indexedDBLocalPersistence, browserLocalPersistence as bLocal, browserSessionPersistence as bSession, inMemoryPersistence } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 import {
-  getFirestore, collection, getDocs, addDoc, doc, getDoc, setDoc, updateDoc, deleteDoc, query, where,
+  getFirestore, writeBatch, collection, getDocs, addDoc, doc, getDoc, setDoc, updateDoc, deleteDoc, query, where,
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 import { demo, sandbox } from "./demo.js";
 import { FIREBASE_CONFIG } from "./config.js";
@@ -29,3 +29,8 @@ export {
   dCollection as collection, dGetDocs as getDocs, dAddDoc as addDoc, dDoc as doc, dGetDoc as getDoc,
   dSetDoc as setDoc, dUpdateDoc as updateDoc, dDeleteDoc as deleteDoc, dQuery as query, dWhere as where,
 };
+
+// Student sign-in helpers (these always talk to the real database, never the demo sandbox)
+export { createUserWithEmailAndPassword, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+export { writeBatch };
+export const rawDb = real;

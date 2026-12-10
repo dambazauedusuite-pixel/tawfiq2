@@ -27,6 +27,8 @@ export const APPLY_LINK = new URL("../apply", import.meta.url).href;
 export const LOGO = new URL("../assets/logo.png", import.meta.url).href;
 // Public page that confirms a printed document is genuine (works wherever the site is hosted)
 export const VERIFY_BASE = new URL("../verify.html", import.meta.url).href;
+// Student sign-in uses a private address built from the Student ID, e.g. da-ab12cd.g1@students.daruttaufiq.app (never shown to students)
+export const STUDENT_DOMAIN = "students.daruttaufiq.app";
 export const DEV_CREDIT = "Developed by Abu-Abdurrahman CodeVerge Technology | +2348107907647";
 
 export const DEFAULT_CLASSES = ["Pre-Nursery","Nursery 1","Nursery 2","Primary 1","Primary 2","Primary 3","Primary 4","Primary 5","Primary 6","Islamiyya"];

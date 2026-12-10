@@ -1,7 +1,7 @@
 // The A4 school fee receipt: design, QR verification, and cancel/restore of its public record.
 import { state, esc, money, vid, qrDataURL, registerVerification, toast } from "./core.js";
-import { db, doc, updateDoc } from "./firebase.js";
-import { LOGO, DEV_CREDIT } from "./config.js";
+import { db, doc, getDoc, updateDoc } from "./firebase.js";
+import { LOGO, DEV_CREDIT, VERIFY_BASE } from "./config.js";
 import { demo } from "./demo.js";
 
 // The same receipt always gets the same code, so a reprint verifies exactly like the original
@@ -83,9 +83,13 @@ function receiptHTML(r, { code, qr }) {
 const within = (ms, p) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), ms))]);
 
 /* Saves the public verification record, makes the QR code and returns the printable page */
-export async function buildReceipt(r) {
+export async function buildReceipt(r, { register = true } = {}) {
   const code = receiptCode(r);
   let url = "", qr = "";
+  if (!register) {   // a student reprinting their own receipt: show the QR only if the school already registered this receipt
+    try { if ((await within(6000, getDoc(doc(db, "verifications", code)))).exists()) qr = await within(6000, qrDataURL(`${VERIFY_BASE}?v=${encodeURIComponent(code)}`, 220)); } catch (e) { console.warn(e); }
+    return receiptHTML(r, { code, qr });
+  }
   try {
     url = await within(6000, registerVerification(code, { type: "School Fee Receipt", status: "Valid", studentName: r.student, class: r.class || "", session: r.session || "", receiptNo: r.receiptNo, amount: money(r.amount), purpose: r.purpose || "", paidOn: r.date || "", balance: typeof r.balanceAfter === "number" ? money(r.balanceAfter) : "" }));
     qr = await within(6000, qrDataURL(url, 220));
