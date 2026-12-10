@@ -1,10 +1,10 @@
 // Student portal: home, results, fees (statement and receipts) and profile. A student can only ever read their own records.
-import { auth, db, onAuthStateChanged, signOut, signInWithEmailAndPassword, updatePassword, reauthenticateWithCredential, EmailAuthProvider, collection, getDocs, getDoc, doc, query, where } from "../firebase.js";
-import { state, $, $$, esc, money, ordinal, calcGrade, tierOf, toast, printHTML, mountPreview } from "../core.js";
+import { auth, db, onAuthStateChanged, signOut, signInWithEmailAndPassword, updatePassword, reauthenticateWithCredential, EmailAuthProvider, collection, getDocs, getDoc, doc, query, where, addDoc } from "../firebase.js";
+import { state, $, $$, esc, money, ordinal, calcGrade, tierOf, toast, printHTML, mountPreview, fileToDataURL } from "../core.js";
 import { SCHOOL_DEFAULTS, DEFAULT_TERMS } from "../config.js";
 import { isStudentUser, idCodeOf } from "../student-lib.js";
 import { reportCardHTML } from "../templates.js";
-import { studentLedger, statusOf, STATUS } from "../fees-lib.js";
+import { studentLedger, statusOf, STATUS, checkPayment } from "../fees-lib.js";
 import { statementHTML } from "../fees-print.js";
 import { buildReceipt } from "../receipt.js";
 
@@ -18,13 +18,15 @@ const acct = await getDoc(doc(db, "student_accounts", user.uid)).catch(() => nul
 if (!acct?.exists()) { await signOut(auth).catch(() => {}); await goLogin(); }
 const sid = acct.data().studentId;
 const mine = (col) => getDocs(query(collection(db, col), where("studentId", "==", sid))).then((s) => s.docs.map((d) => ({ id: d.id, ...d.data() })));
-let student, marks, payments, discounts, structures;
+let student, marks, payments, discounts, structures, proofs, bank = {};
 try {
-  const [st, mk, pay, dis, fs, ses, sch, pri, glob] = await Promise.all([
+  const [st, mk, pay, dis, fs, ses, sch, pri, glob, prf, bnk] = await Promise.all([
     getDoc(doc(db, "students", sid)), mine("marks"), mine("fee_payments"), mine("fee_discounts"),
     getDocs(collection(db, "fee_structures")), getDocs(collection(db, "sessions")),
     getDoc(doc(db, "settings", "school")), getDoc(doc(db, "settings", "principal")), getDoc(doc(db, "settings", "global")),
+    mine("payment_proofs").catch(() => []), getDoc(doc(db, "settings", "bank")).catch(() => null),
   ]);
+  proofs = prf; bank = bnk?.exists() ? bnk.data() : {};
   if (!st.exists()) throw Object.assign(new Error("missing"), { code: "not-found" });
   student = { id: sid, ...st.data() }; marks = mk; payments = pay; discounts = dis;
   structures = fs.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -110,8 +112,9 @@ const results = `
 
 const fees = `
   <div class="ph"><div><h1>School fees</h1><p>Your balances, payments, receipts and statement.</p></div>
-    <div class="ph-act"><button class="btn btn-ghost" id="stmt-view" type="button"><i class="fas fa-eye"></i> View statement</button><button class="btn btn-primary" id="stmt-print" type="button"><i class="fas fa-print"></i> Print statement</button></div></div>
+    <div class="ph-act"><button class="btn btn-gold" id="pay-open" type="button"><i class="fas fa-building-columns"></i> Pay school fees</button><button class="btn btn-ghost" id="stmt-view" type="button"><i class="fas fa-eye"></i> View statement</button><button class="btn btn-primary" id="stmt-print" type="button"><i class="fas fa-print"></i> Print statement</button></div></div>
   <section class="kpis four">${kpi("fa-file-invoice", "Total billed", money(led.billed), led.discount ? "after " + money(led.discount) + " discount" : "&nbsp;", "k-blue")}${kpi("fa-circle-check", "Total paid", money(led.paid), payments.length + " payment" + (payments.length === 1 ? "" : "s"), "k-green")}${kpi(led.outstanding > 0 ? "fa-hourglass-half" : "fa-badge-check", "Outstanding", money(led.outstanding), led.outstanding > 0 ? "Pay at the school bursar" : "You are all cleared", led.outstanding > 0 ? "k-red" : "k-green")}${kpi("fa-percent", "Paid so far", led.due ? Math.round((led.paid / led.due) * 100) + "%" : "—", "of amount due", "k-gold")}</section>
+  <div id="proofs-box"></div>
   <div class="cols fcols"><div class="stack">${sessionsShown.length ? sessionsShown.map(feeSession).join("") : '<section class="card"><div class="empty"><i class="fas fa-wallet"></i><p>No fees have been set for you yet.</p></div></section>'}</div>
     <section class="card"><div class="ch"><h2>Payment history</h2><small>${payments.length} receipt${payments.length === 1 ? "" : "s"}</small></div>
       ${payments.length ? `<ul class="pays">${[...payments].reverse().map(payRow).join("")}</ul>` : '<div class="empty small"><i class="fas fa-receipt"></i><p>No payment recorded yet.</p></div>'}</section></div>`;
@@ -150,6 +153,69 @@ function showTerm(i) {
 }
 if (terms.length) showTerm(0);
 
+/* ---------- Pay by bank transfer (stays pending until the school approves) ---------- */
+const PROOF = { pending: ["Waiting for approval", "warn", "fa-hourglass-half"], approved: ["Approved", "ok", "fa-circle-check"], rejected: ["Not approved", "red", "fa-circle-xmark"] };
+const proofItem = (p) => (p.scope === "session" ? `Whole session ${esc(p.session)}` : `${esc(p.term)}, ${esc(p.session)}`);
+function renderProofs() {
+  const list = [...proofs].sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+  $("#proofs-box").innerHTML = list.length ? `<section class="card proofs"><div class="ch"><h2>My payment requests</h2><small>${list.filter((p) => p.status === "pending").length} waiting for the school</small></div><ul class="plist">${list.map((p) => {
+    const [t, c, i] = PROOF[p.status] || PROOF.pending;
+    return `<li><button class="thumb" data-proof-img="${p.id}" type="button" aria-label="View uploaded receipt"><img src="${p.image}" alt=""></button><div class="pi"><b>${proofItem(p)}</b><small>${money(p.amount)} · sent ${dt(p.createdAt)}</small>${p.status === "rejected" && p.adminNote ? `<small class="why"><i class="fas fa-circle-info"></i> ${esc(p.adminNote)}</small>` : ""}${p.status === "approved" && p.receiptNo ? `<small>Receipt <span class="mono">${esc(p.receiptNo)}</span> is in your payment history</small>` : ""}</div><span class="chip ${c}"><i class="fas ${i}"></i> ${t}</span></li>`;
+  }).join("")}</ul></section>` : "";
+}
+renderProofs();
+const pendingFor = (session, scope, term) => proofs.filter((p) => p.status === "pending" && p.session === session && p.scope === scope && (scope === "session" || p.term === term)).reduce((a, p) => a + (+p.amount || 0), 0);
+function payOptions() {
+  const out = [];
+  led.sessions.forEach((sl) => {
+    if (!sl.hasStructure) return;
+    sl.terms.forEach((t) => { if (t.fee > 0 && t.balance > 0 && sl.mode !== "session") out.push({ key: `${sl.session}|term|${t.term}`, sl, scope: "term", term: t.term, label: `${sl.session} · ${t.term}`, avail: Math.max(0, t.balance - pendingFor(sl.session, "term", t.term)), balance: t.balance }); });
+    if (sl.sessionItem.fee > 0 && sl.sessionItem.balance > 0 && sl.mode !== "term") out.push({ key: `${sl.session}|session|`, sl, scope: "session", term: "", label: `${sl.session} · Whole session`, avail: Math.max(0, sl.sessionItem.balance - pendingFor(sl.session, "session", "")), balance: sl.sessionItem.balance });
+  });
+  return out;
+}
+let payFile = "";
+function openPay() {
+  const opts = payOptions(), hasBank = bank.accountNumber;
+  const copy = (v, l) => `<button class="copy" data-copy="${esc(v)}" type="button" aria-label="Copy ${l}"><i class="fas fa-copy"></i></button>`;
+  $("#pay-body").innerHTML = `
+    <ol class="paysteps"><li><b>1</b> Transfer</li><li><b>2</b> Upload receipt</li><li><b>3</b> School approves</li></ol>
+    ${hasBank ? `<div class="bankcard"><span class="bk-ic"><i class="fas fa-building-columns"></i></span><div class="bk-l"><small>Bank</small><b>${esc(bank.bankName)}</b></div>
+      <div class="bk-l"><small>Account number</small><b class="acc">${esc(bank.accountNumber)}</b>${copy(bank.accountNumber, "account number")}</div><div class="bk-l"><small>Account name</small><b>${esc(bank.accountName)}</b></div>
+      ${bank.instructions ? `<p class="bk-i"><i class="fas fa-circle-info"></i> ${esc(bank.instructions)}</p>` : ""}</div>` : `<div class="alert error"><i class="fas fa-circle-exclamation"></i><span>The school has not added its bank account yet. Please pay at the school bursar, or try again later.</span></div>`}
+    ${hasBank && !opts.length ? `<div class="empty small"><i class="fas fa-badge-check"></i><p>There is nothing to pay right now. Your fees are cleared, or the school has not set them yet.</p></div>` : ""}
+    ${hasBank && opts.length ? `<form id="pay-form" class="form" novalidate onsubmit="return false"><div id="pay-msg" class="alert hide" role="alert"></div>
+      <div class="field"><label for="pf-item">What are you paying for?</label><select class="input" id="pf-item">${opts.map((o) => `<option value="${esc(o.key)}">${esc(o.label)}</option>`).join("")}</select><small class="hint" id="pf-avail"></small></div>
+      <div class="two"><div class="field"><label for="pf-amt">Amount you sent (₦)</label><input class="input" id="pf-amt" type="number" inputmode="decimal" min="1" step="any"></div>
+      <div class="field"><label for="pf-date">Date you paid</label><input class="input" id="pf-date" type="date" max="${new Date().toISOString().slice(0, 10)}" value="${new Date().toISOString().slice(0, 10)}"></div></div>
+      <div class="field"><label for="pf-ref">Transfer reference <span class="hint">(optional)</span></label><input class="input" id="pf-ref" maxlength="60" placeholder="Reference or teller number"></div>
+      <div class="field"><label>Upload your payment receipt</label><label class="drop" id="pf-drop"><input type="file" id="pf-file" accept="image/*" hidden><img id="pf-prev" class="hide" alt="Receipt preview"><span id="pf-empty"><i class="fas fa-cloud-arrow-up"></i><b>Tap to choose a photo or screenshot</b><small>Clear picture of the bank receipt or transfer screen</small></span></label></div>
+      <p class="hint">Your payment shows as <b>waiting for approval</b> until the school confirms the money. It is added to your fees after approval.</p>
+      <button class="btn btn-primary btn-block" id="pf-go" type="submit"><i class="fas fa-paper-plane"></i> Send for approval</button></form>` : ""}`;
+  payFile = ""; $("#pay-modal").classList.add("active");
+  const sel = $("#pf-item"); if (!sel) return;
+  const sync = () => { const o = opts.find((x) => x.key === sel.value); $("#pf-amt").value = o.avail > 0 ? o.avail : ""; $("#pf-avail").textContent = `Balance owing: ${money(o.balance)}.` + (o.avail < o.balance ? ` ${money(o.balance - o.avail)} of it is already waiting for approval.` : ""); };
+  sel.onchange = sync; sync();
+  $("#pf-file").onchange = async (e) => { const f = e.target.files[0]; if (!f) return;
+    try { let url = await fileToDataURL(f, 1100); if (url.length > 700000) url = await fileToDataURL(f, 800); payFile = url; $("#pf-prev").src = url; $("#pf-prev").classList.remove("hide"); $("#pf-empty").classList.add("hide"); }
+    catch (err) { console.error(err); toast("That file is not a picture. Please choose a photo or screenshot.", "error"); } };
+  $("#pay-form").addEventListener("submit", async () => {
+    const say = (t) => { const m = $("#pay-msg"); m.className = "alert error"; m.innerHTML = `<i class="fas fa-circle-exclamation"></i><span>${t}</span>`; m.scrollIntoView({ block: "nearest" }); };
+    const o = opts.find((x) => x.key === sel.value), amt = Math.round(Number($("#pf-amt").value) * 100) / 100;
+    if (!(amt > 0)) return say("Enter the amount you sent.");
+    if (amt > o.avail + 0.001) return say(o.avail > 0 ? `The most you can pay for this is ${money(o.avail)}.` : "This is already covered by a payment waiting for approval.");
+    const bad = checkPayment(o.sl, o.scope, o.term, amt); if (bad) return say(bad);
+    if (!payFile) return say("Please upload your payment receipt.");
+    const btn = $("#pf-go"); btn.disabled = true; btn.innerHTML = '<span class="loader" style="width:18px;height:18px;border-width:2px"></span> Sending…';
+    try {
+      const rec = { studentId: sid, student: student.name, class: student.class || "", session: o.sl.session, scope: o.scope, term: o.term, amount: amt, date: $("#pf-date").value, reference: $("#pf-ref").value.trim(), image: payFile, status: "pending", createdAt: new Date().toISOString() };
+      const ref = await addDoc(collection(db, "payment_proofs"), rec); proofs.push({ id: ref.id, ...rec });
+      renderProofs(); $("#pay-modal").classList.remove("active"); toast("Sent. The school will confirm your payment soon.");
+    } catch (err) { console.error(err); say(err.code === "permission-denied" ? "The school has not switched on online payments yet. Please tell the school office." : "Could not send. Check your internet and try again."); btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send for approval'; }
+  });
+}
+$("#pay-open").onclick = openPay;
+
 /* ---------- Documents ---------- */
 const docCard = (i) => { const t = terms[i]; return reportCardHTML({ student: { ...student, class: t.className || student.class }, marks: t.marks, totalScore: t.totalScore, average: t.average, tier: t.tier }, { session: t.session, term: t.term, nextTerm: "", classSize: 0, qr: "" }); };
 const statementDoc = () => statementHTML(led, { code: `ST-${code.slice(3)}-${new Date().toISOString().slice(2, 10).replace(/-/g, "")}`, qr: "" });
@@ -165,6 +231,8 @@ document.addEventListener("click", async (e) => {
   const t = e.target.closest("[data-term]"); if (t) return showTerm(+t.dataset.term);
   const c = e.target.closest("[data-card]"); if (c) { const i = +c.dataset.card; return openDoc(`Report card · ${terms[i].term}, ${terms[i].session}`, docCard(i)); }
   const cp = e.target.closest("[data-card-print]"); if (cp) return printHTML(docCard(+cp.dataset.cardPrint));
+  const cpy = e.target.closest("[data-copy]"); if (cpy) { try { await navigator.clipboard.writeText(cpy.dataset.copy); toast("Account number copied"); } catch (x) { toast("Press and hold the number to copy it"); } return; }
+  const pi = e.target.closest("[data-proof-img]"); if (pi) { const p = proofs.find((x) => x.id === pi.dataset.proofImg); if (p) { $("#img-title").textContent = `Receipt you uploaded · ${money(p.amount)}`; $("#img-stage").innerHTML = `<img src="${p.image}" alt="Uploaded receipt">`; $("#img-modal").classList.add("active"); } return; }
   const r = e.target.closest("[data-receipt]");
   if (r) { const p = payments.find((x) => x.id === r.dataset.receipt); if (!p) return; r.disabled = true; try { openDoc(`Receipt ${p.receiptNo}`, await receiptDoc(p)); } finally { r.disabled = false; } }
 });

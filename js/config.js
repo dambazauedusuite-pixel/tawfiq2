@@ -50,7 +50,7 @@ export const FEATURES = [
   { id: "recycle", name: "Recycle Bin", icon: "fa-trash-restore", price: 2000, desc: "Restore anything that was deleted by mistake.", perks: ["Restore deleted records", "Nothing lost by accident", "Permanent delete when sure"] },
 ];
 // Which page belongs to which function (dashboard, settings and upgrade are always available)
-export const PAGE_FEATURE = { students: "students", "verify-student": "verify", subjects: "subjects", marks: "marks", reports: "reports", "honor-roll": "honor", timetable: "timetable", receipts: "receipts", fees: "fees", "student-fees": "fees", "recycle-bin": "recycle", applications: "applications", "application-settings": "applications", "bulk-students": "bulk", "student-list": "bulk" };
+export const PAGE_FEATURE = { students: "students", "verify-student": "verify", subjects: "subjects", marks: "marks", reports: "reports", "honor-roll": "honor", timetable: "timetable", receipts: "receipts", fees: "fees", "payment-proofs": "fees", "student-fees": "fees", "recycle-bin": "recycle", applications: "applications", "application-settings": "applications", "bulk-students": "bulk", "student-list": "bulk" };
 
 export const NAV = [
   { g: "Overview", items: [["dashboard","Dashboard","fa-chart-pie"]] },
@@ -69,6 +69,7 @@ export const NAV = [
     ["timetable","Timetable","fa-calendar-days"] ] },
   { g: "Administration", items: [
     ["fees","Fees & Payments","fa-wallet"],
+    ["payment-proofs","Payment Proofs","fa-file-circle-check"],
     ["receipts","Receipts","fa-receipt"],
     ["recycle-bin","Recycle Bin","fa-trash-restore"],
     ["upgrade","Upgrade","fa-crown"],

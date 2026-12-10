@@ -34,6 +34,19 @@ $("#school-form").addEventListener("submit", async (e) => {
   } catch (err) { console.error(err); toast("Could not save profile", "error"); }
 });
 
+/* School bank account (shown to students on their Fees page) */
+{
+  const b = (await getDoc(doc(db, "settings", "bank")).catch(() => null))?.data?.() || {};
+  $("#bk-bank").value = b.bankName || ""; $("#bk-number").value = b.accountNumber || ""; $("#bk-name").value = b.accountName || ""; $("#bk-note").value = b.instructions || "";
+  $("#bank-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const number = $("#bk-number").value.replace(/\s+/g, "");
+    if (!/^\d{6,20}$/.test(number)) return toast("The account number should be digits only", "error");
+    try { await setDoc(doc(db, "settings", "bank"), { bankName: $("#bk-bank").value.trim(), accountNumber: number, accountName: $("#bk-name").value.trim(), instructions: $("#bk-note").value.trim() }); toast("School bank account saved"); }
+    catch (err) { console.error(err); toast("Could not save the account", "error"); }
+  });
+}
+
 /* Classes */
 function renderClasses() {
   $("#class-list").innerHTML = state.classes.map((c) => `<li><span>${esc(c)}</span><button class="icon-btn danger" data-del-class="${esc(c)}" title="Move to recycle bin"><i class="fas fa-trash"></i></button></li>`).join("");

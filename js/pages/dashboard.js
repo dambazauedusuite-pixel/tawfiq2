@@ -9,6 +9,12 @@ const receipts = rSnap.docs.map((d) => d.data());
 
 try { const a = await getDocs(collection(db, "applications")); countUp($("#st-apps"), a.docs.filter((d) => (d.data().status || "pending") === "pending").length); } catch (e) { /* not available */ }
 
+// Online payments waiting for approval
+try {
+  const pr = (await getDocs(collection(db, "payment_proofs"))).docs.filter((d) => d.data().status === "pending").length;
+  if (pr) $("#page-content").insertAdjacentHTML("afterbegin", `<a href="payment-proofs.html" style="display:flex;align-items:center;gap:.8rem;padding:.9rem 1.1rem;margin-bottom:1.1rem;border-radius:14px;background:#FFF4DA;color:#7A5200;font-weight:700;border:1px solid #F4B63F"><i class="fas fa-file-circle-check" style="font-size:1.3rem"></i><span>${pr} online payment${pr === 1 ? " is" : "s are"} waiting for your approval</span><i class="fas fa-arrow-right" style="margin-left:auto"></i></a>`);
+} catch (e) { /* online payments not available */ }
+
 // Greeting
 const h = new Date().getHours(), name = (state.user.email || "").split("@")[0];
 $("#greet").textContent = `${h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"}, ${name}`;
