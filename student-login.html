@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="assets/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><link rel="stylesheet" href="css/base.css"><title>Student Login · Daruttaufiq Academy</title><link rel="stylesheet" href="css/pages/index.css"><link rel="stylesheet" href="css/pages/student-login.css"><link rel="stylesheet" href="css/welcome.css"></head>
+<body>
+<div class="auth stu-auth">
+  <aside class="auth-side"><span class="ring r1"></span><span class="ring r2"></span><img class="big-logo" src="assets/logo.png" alt=""><a class="auth-brand" href="home.html"><img src="assets/logo.png" alt="Daruttaufiq logo"><div><strong>Daruttaufiq</strong><span>Academy</span></div></a><div class="auth-pitch"><h2>Your results and fees, <em>always with you.</em></h2><p>See your report card, check your school fees, and print receipts and statements, any time.</p><span class="ar">دار التوفيق الأكاديمية</span></div><div class="auth-tags"><span><i class="fas fa-file-lines"></i> Report cards</span><span><i class="fas fa-receipt"></i> Fee receipts</span><span><i class="fas fa-mobile-screen"></i> Works on phones</span></div></aside>
+  <main class="auth-main">
+    <a class="back-home" href="home.html"><i class="fas fa-arrow-left"></i> School website</a>
+    <div class="auth-card">
+      <span class="eyebrow"><i class="fas fa-user-graduate"></i> Student portal</span>
+      <ol class="steps" aria-hidden="true"><li class="on" id="st1"><i>1</i>Student ID</li><li id="st2"><i>2</i>Password</li></ol>
+
+      <section id="step-id">
+        <h1>Student sign-in</h1>
+        <p class="lead">Type your Student ID to begin. You will find it on your fee receipts and school records.</p>
+        <form id="id-form" novalidate onsubmit="return false">
+          <div id="msg1" class="alert error hide" role="alert"></div>
+          <div class="field"><label for="sid">Student ID</label><input class="input id-input" id="sid" inputmode="text" autocomplete="username" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="DA-AB12CD" required></div>
+          <button class="btn btn-primary btn-block" id="go-id" type="submit">Continue <i class="fas fa-arrow-right"></i></button>
+        </form>
+      </section>
+
+      <section id="step-new" class="hide">
+        <h1>Welcome! Create your password</h1>
+        <p class="lead">This is your first time. Choose a password you will remember. Only you should know it.</p>
+        <div class="who" id="who-new"></div>
+        <form id="new-form" novalidate onsubmit="return false">
+          <div id="msg2" class="alert error hide" role="alert"></div>
+          <div class="field"><label for="pw1">New password</label><div class="pw"><input class="input" id="pw1" type="password" autocomplete="new-password" placeholder="At least 6 characters" required><button type="button" class="tpw" aria-label="Show password"><i class="fas fa-eye"></i></button></div><div class="meter" id="meter"><span></span><span></span><span></span><span></span></div></div>
+          <div class="field"><label for="pw2">Type it again</label><div class="pw"><input class="input" id="pw2" type="password" autocomplete="new-password" placeholder="Repeat the password" required></div></div>
+          <button class="btn btn-primary btn-block" id="go-new" type="submit">Save password and sign in <i class="fas fa-arrow-right"></i></button>
+          <button class="btn btn-ghost btn-block back" type="button" data-back>Use a different ID</button>
+        </form>
+      </section>
+
+      <section id="step-pw" class="hide">
+        <h1>Welcome back</h1>
+        <p class="lead">Enter your password to open your portal.</p>
+        <div class="who" id="who-pw"></div>
+        <form id="pw-form" novalidate onsubmit="return false">
+          <div id="msg3" class="alert error hide" role="alert"></div>
+          <div class="field"><label for="pw3">Password</label><div class="pw"><input class="input" id="pw3" type="password" autocomplete="current-password" placeholder="Your password" required><button type="button" class="tpw" aria-label="Show password"><i class="fas fa-eye"></i></button></div></div>
+          <div class="row-between"><label class="check"><input type="checkbox" id="remember" checked> Keep me signed in</label></div>
+          <button class="btn btn-primary btn-block" id="go-pw" type="submit">Sign in <i class="fas fa-arrow-right"></i></button>
+          <button class="btn btn-ghost btn-block back" type="button" data-back>Use a different ID</button>
+        </form>
+        <p class="auth-foot">Forgot your password? Ask the school office to reset it. You will then create a new one with your Student ID.</p>
+      </section>
+      <p class="auth-foot staff-link">School staff? <a href="index.html"><b>Staff sign-in</b></a></p>
+    </div>
+  </main>
+</div>
+<script type="module" src="js/pages/student-login.js"></script>
+</body></html>
