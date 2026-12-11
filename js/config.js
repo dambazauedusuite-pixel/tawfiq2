@@ -47,10 +47,12 @@ export const FEATURES = [
   { id: "fees", name: "Fees & Payment Records", icon: "fa-wallet", price: 8000, desc: "Set term and session fees, give discounts, take full or part payments by student name, and print statements with outstanding balances.", perks: ["Term and whole-session fees per class", "Part payments with outstanding kept on record", "Student statements and revenue statements (A4 landscape, QR verified)"] },
   { id: "applications", name: "Online Applications", icon: "fa-clipboard-list", price: 10000, desc: "Let parents apply online through a school link, then review, admit and enrol applicants.", perks: ["Step-by-step online application form", "Acknowledgement slip & admission letter", "Enrol admitted applicants as students"] },
   { id: "bulk", name: "Bulk Import & Student Lists", icon: "fa-file-excel", price: 8000, desc: "Register many students at once from Excel, and print or export beautiful student lists.", perks: ["Import from Excel with column mapping", "A4 landscape lists with QR verification", "Styled Excel export with your logo"] },
+  { id: "idcards", name: "Student ID Cards", icon: "fa-id-card", price: 6000, desc: "Design, print and share double-sided student ID cards (3.4 x 2.2 inch) with photo and QR verification. Pupils also get their own card in their portal.", perks: ["Front and back card, 3.4 x 2.2 inch", "Print a whole class or school on A4 sheets", "Each pupil can view and print their own card"] },
+  { id: "examcards", name: "Exam Cards", icon: "fa-ticket", price: 6000, desc: "Set the exam dates and subjects, announce them to pupils, and print QR-verified exam cards for a class. Pupils who have paid the term fee print their own card.", perks: ["Exam dates and a paper for every subject", "Announcement in the student portal", "Card unlocks only when the term fee is paid"] },
   { id: "recycle", name: "Recycle Bin", icon: "fa-trash-restore", price: 2000, desc: "Restore anything that was deleted by mistake.", perks: ["Restore deleted records", "Nothing lost by accident", "Permanent delete when sure"] },
 ];
 // Which page belongs to which function (dashboard, settings and upgrade are always available)
-export const PAGE_FEATURE = { students: "students", "verify-student": "verify", subjects: "subjects", marks: "marks", reports: "reports", "honor-roll": "honor", timetable: "timetable", receipts: "receipts", fees: "fees", "payment-proofs": "fees", "student-fees": "fees", "recycle-bin": "recycle", applications: "applications", "application-settings": "applications", "bulk-students": "bulk", "student-list": "bulk" };
+export const PAGE_FEATURE = { students: "students", "verify-student": "verify", subjects: "subjects", marks: "marks", reports: "reports", "honor-roll": "honor", timetable: "timetable", receipts: "receipts", fees: "fees", "payment-proofs": "fees", "student-fees": "fees", "recycle-bin": "recycle", applications: "applications", "application-settings": "applications", "bulk-students": "bulk", "student-list": "bulk", "id-cards": "idcards", "exam-cards": "examcards" };
 
 export const NAV = [
   { g: "Overview", items: [["dashboard","Dashboard","fa-chart-pie"]] },
@@ -61,12 +63,14 @@ export const NAV = [
     ["students","Students","fa-user-graduate"],
     ["bulk-students","Bulk Import","fa-file-import"],
     ["student-list","Student List","fa-list-ol"],
+    ["id-cards","ID Cards","fa-id-card"],
     ["verify-student","Verify Student","fa-user-check"],
     ["subjects","Subjects","fa-book"],
     ["marks","Manage Marks","fa-pen-to-square"],
     ["reports","Report Cards","fa-file-lines"],
     ["honor-roll","Honor Roll","fa-trophy"],
-    ["timetable","Timetable","fa-calendar-days"] ] },
+    ["timetable","Timetable","fa-calendar-days"],
+    ["exam-cards","Exam Cards","fa-ticket"] ] },
   { g: "Administration", items: [
     ["fees","Fees & Payments","fa-wallet"],
     ["payment-proofs","Payment Proofs","fa-file-circle-check"],
@@ -104,3 +108,6 @@ export const APP_FORM_DEFAULT = () => ({
   ],
 });
 export const FIELD_TYPES = { text: "Short text", textarea: "Long text", select: "Drop-down list", date: "Date", tel: "Phone number", email: "Email", number: "Number", photo: "Photo upload", class: "Class (from your classes)" };
+
+// The platform company that sells and invoices the functions
+export const CV = { name: "Abu-Abdurrahman CodeVerge Technology", short: "CodeVerge", rc: "RC 8640608", phone: "+234 810 790 7647", tagline: "Software and Digital Solutions", logo: new URL("../assets/codeverge.png", import.meta.url).href };

@@ -214,6 +214,7 @@ function renderShell(page, title) {
         <button class="burger" id="burger" aria-label="Open menu"><i class="fas fa-bars"></i></button>
         <h1>${esc(title)}</h1>
         <div class="term-pill" id="term-pill"></div>
+        <button class="tour-btn" id="tour-btn" type="button" aria-label="Take the portal tour"><i class="fas fa-route"></i><span>Tour</span></button>
       </header>
       <main class="page" id="page"></main>
     </div>`;
@@ -225,6 +226,7 @@ function renderShell(page, title) {
   $("#scrim").onclick = () => toggle(false);
   $$(".nav-link").forEach((a) => a.addEventListener("click", () => toggle(false)));
   $("#logout").onclick = async () => { await signOut(auth); location.href = "index.html"; };
+  $("#tour-btn").onclick = () => import("./tour-staff.js").then((m) => m.startStaffTour());
 }
 
 export async function initPage(page, title) {
@@ -247,6 +249,7 @@ export async function initPage(page, title) {
   renderShell(page, title);
   if (!$("#print-root")) { const r = document.createElement("div"); r.id = "print-root"; document.body.appendChild(r); }
   document.body.classList.add("ready");
+  if (page === "dashboard" && !demo.on) import("./tour-staff.js").then((m) => m.maybeAutoStart()).catch(() => {});
   if (demo.on) { enterDemoUI(page, feat); return state; }
   if (feat && !featureOn(feat)) { await renderLocked(feat); return new Promise(() => {}); } // stops the page's own script
   return state;
@@ -275,7 +278,7 @@ async function renderLocked(id) {
   let pending = null;
   try {
     const snap = await getDocs(query(collection(db, "upgrade_requests"), where("uid", "==", state.user.uid)));
-    pending = snap.docs.map((d) => d.data()).find((r) => r.status === "pending" && (r.featureIds || []).includes(id));
+    pending = snap.docs.map((d) => d.data()).find((r) => (r.status === "pending" || r.status === "ordered") && (r.featureIds || []).includes(id));
   } catch (e) { /* ignore */ }
   $("#page").innerHTML = `
     <div class="lock"><div class="lock-card">
@@ -286,9 +289,9 @@ async function renderLocked(id) {
       <div class="lock-body">
         <p>${esc(f.desc)} This function isn't active for your school yet. Upgrade to start using it, and it opens as soon as your payment is confirmed.</p>
         <ul class="lock-perks">${f.perks.map((p) => `<li><i class="fas fa-circle-check"></i>${esc(p)}</li>`).join("")}</ul>
-        ${pending ? `<div class="lock-pending"><i class="fas fa-hourglass-half"></i><div><b>Your payment receipt is being checked</b><span>Sent ${new Date(pending.createdAt).toLocaleDateString()}. We'll unlock this function once it's confirmed.</span></div></div>` : `<div class="lock-price"><small>One-time activation</small><b>${money(featurePrice(id))}</b></div>`}
+        ${pending ? `<div class="lock-pending"><i class="fas fa-hourglass-half"></i><div><b>${pending.status === "ordered" ? "Your order is waiting for payment" : "Your payment receipt is being checked"}</b><span>${pending.status === "ordered" ? "Order placed " + new Date(pending.createdAt).toLocaleDateString() + ". Pay, then send your receipt from the Upgrade page." : "Sent " + new Date(pending.createdAt).toLocaleDateString() + ". We'll unlock this function once it's confirmed."}</span></div></div>` : `<div class="lock-price"><small>One-time activation</small><b>${money(featurePrice(id))}</b></div>`}
         ${demoAllowed(id) ? `<div class="lock-demo"><div><b><i class="fas fa-flask"></i> See it work before you pay</b><span>Try every button on sample pupils. Your school records stay untouched.</span></div><a class="btn btn-primary" href="${location.pathname.split("/").pop() || "dashboard.html"}?demo=1"><i class="fas fa-play"></i> Try the demo</a></div>` : ""}
-        <div class="lock-actions"><a class="btn btn-accent" href="upgrade.html?f=${id}"><i class="fas fa-crown"></i> ${pending ? "View my payment" : "Upgrade now"}</a><a class="btn btn-ghost" href="dashboard.html">Back to dashboard</a></div>
+        <div class="lock-actions"><a class="btn btn-accent" href="upgrade.html?f=${id}"><i class="fas fa-crown"></i> ${pending ? "View my order" : "Order now"}</a><a class="btn btn-ghost" href="dashboard.html">Back to dashboard</a></div>
       </div></div></div>`;
 }
 

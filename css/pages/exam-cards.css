@@ -1,0 +1,3 @@
+.pp-in{width:100%;min-width:130px}
+.ec-chip{display:inline-flex;gap:.35rem;align-items:center;font-size:.78rem;font-weight:800;border-radius:99px;padding:.2rem .65rem}.ec-chip.ok{background:var(--ok-100);color:var(--ok)}.ec-chip.red{background:var(--red-50);color:var(--red)}
+.xcprev{display:grid;gap:1rem;justify-items:center}

@@ -7,6 +7,10 @@ import { reportCardHTML } from "../templates.js";
 import { studentLedger, statusOf, STATUS, checkPayment } from "../fees-lib.js";
 import { statementHTML } from "../fees-print.js";
 import { buildReceipt } from "../receipt.js";
+import { cardFront, cardBack, sheetsHTML, cardCode } from "../idcard.js";
+import { pickExam, termCleared, sheetsHTML as examSheets, examCardCode, period, timeText } from "../exam-card.js";
+import { qrDataURL } from "../core.js";
+import { VERIFY_BASE } from "../config.js";
 
 const goLogin = () => { location.replace("student-login.html"); return new Promise(() => {}); };
 const user = await new Promise((res) => { const off = onAuthStateChanged(auth, (u) => { off(); res(u); }); });
@@ -18,14 +22,16 @@ const acct = await getDoc(doc(db, "student_accounts", user.uid)).catch(() => nul
 if (!acct?.exists()) { await signOut(auth).catch(() => {}); await goLogin(); }
 const sid = acct.data().studentId;
 const mine = (col) => getDocs(query(collection(db, col), where("studentId", "==", sid))).then((s) => s.docs.map((d) => ({ id: d.id, ...d.data() })));
-let student, marks, payments, discounts, structures, proofs, bank = {};
+let student, marks, payments, discounts, structures, proofs, bank = {}, idcfg = null, exams = [];
 try {
-  const [st, mk, pay, dis, fs, ses, sch, pri, glob, prf, bnk] = await Promise.all([
+  const [st, mk, pay, dis, fs, ses, sch, pri, glob, prf, bnk, idc, exx] = await Promise.all([
     getDoc(doc(db, "students", sid)), mine("marks"), mine("fee_payments"), mine("fee_discounts"),
     getDocs(collection(db, "fee_structures")), getDocs(collection(db, "sessions")),
     getDoc(doc(db, "settings", "school")), getDoc(doc(db, "settings", "principal")), getDoc(doc(db, "settings", "global")),
-    mine("payment_proofs").catch(() => []), getDoc(doc(db, "settings", "bank")).catch(() => null),
+    mine("payment_proofs").catch(() => []), getDoc(doc(db, "settings", "bank")).catch(() => null), getDoc(doc(db, "settings", "idcard")).catch(() => null), getDocs(collection(db, "exams")).catch(() => null),
   ]);
+  exams = exx?.docs.map((d) => d.data()) || [];
+  idcfg = idc?.exists() && idc.data().enabled !== false ? idc.data() : null;
   proofs = prf; bank = bnk?.exists() ? bnk.data() : {};
   if (!st.exists()) throw Object.assign(new Error("missing"), { code: "not-found" });
   student = { id: sid, ...st.data() }; marks = mk; payments = pay; discounts = dis;
@@ -94,6 +100,8 @@ const home = `
     ${kpi("fa-circle-check", "Fees paid", money(led.paid), led.due ? "of " + money(led.due) : "&nbsp;", "k-green")}
     ${kpi(led.outstanding > 0 ? "fa-hourglass-half" : "fa-badge-check", "Outstanding", money(led.outstanding), led.outstanding > 0 ? "Please see the bursar" : "All cleared", led.outstanding > 0 ? "k-red" : "k-green")}
   </section>
+  ${examBanner()}
+  ${idcfg ? `<a class="idc-promo" href="#idcard"><i class="fas fa-id-card"></i><span><b>Your ID card is ready</b><small>View it, turn it over and print it</small></span><i class="fas fa-arrow-right"></i></a>` : ""}
   <div class="cols">
     <section class="card"><div class="ch"><h2>${latest ? "Latest result" : "Results"}</h2>${latest ? `<small>${esc(latest.session)} · ${esc(latest.term)}</small>` : ""}</div>
       ${latest ? `<div class="subs">${latest.marks.slice(0, 6).map(scoreBar).join("")}</div><div class="cta"><a class="btn btn-primary" href="#results"><i class="fas fa-file-lines"></i> Open report card</a></div>` : '<div class="empty"><i class="fas fa-file-circle-question"></i><p>Your results will appear here once your teachers publish them.</p></div>'}</section>
@@ -136,7 +144,24 @@ const me = `
       <section class="card school"><img src="assets/logo.png" alt=""><div><b>${esc(state.school.name)}</b><small>${esc(state.school.address || "")}</small>${state.school.phone ? `<small><i class="fas fa-phone"></i> ${esc(state.school.phone)}</small>` : ""}</div></section>
     </div></div>`;
 
-$("#main").innerHTML = ["home", "results", "fees", "me"].map((t, i) => `<div class="tab${i ? " hide" : ""}" id="tab-${t}">${[home, results, fees, me][i]}</div>`).join("");
+const idcardTab = `
+  <div class="ph"><div><h1>My ID card</h1><p>Your school ID card, front and back. Tap the card to turn it over.</p></div><div class="ph-act"><button class="btn btn-primary" id="idc-print" type="button"><i class="fas fa-print"></i> Print my ID card</button></div></div>
+  <section class="card idc-wrap"><div class="idflip big" id="idc-flip"><div class="idflip-in"><div class="face fr" id="idc-f"></div><div class="face bk" id="idc-b"></div></div></div>
+    <div class="idc-side"><h2>${esc(student.name)}</h2><p>Your ID number is <b>${code}</b>. Print the card on A4 paper and cut along the dotted lines, or ask the school office for a printed card.</p><button class="btn btn-ghost" id="idc-turn" type="button"><i class="fas fa-rotate"></i> Turn card</button></div></section>`;
+$("#main").innerHTML = ["home", "results", "fees", "me", "idcard"].map((t, i) => `<div class="tab${i ? " hide" : ""}" id="tab-${t}">${[home, results, fees, me, idcardTab][i]}</div>`).join("");
+if (idcfg) $("#nav-idcard").classList.remove("hide");
+let idCtx = null;
+async function loadIdCard() {
+  if (idCtx) return;
+  let qr = ""; const c = cardCode(sid);
+  try { if ((await getDoc(doc(db, "verifications", c))).exists()) qr = await qrDataURL(`${VERIFY_BASE}?v=${encodeURIComponent(c)}`, 200); } catch (e) { console.warn(e); }
+  idCtx = { school: state.school, session: state.activeSession, validUntil: idcfg?.validUntil || "", qr };
+  const me2 = { ...student, idCode: code };
+  $("#idc-f").innerHTML = cardFront(me2, idCtx); $("#idc-b").innerHTML = cardBack(me2, idCtx);
+  const t = () => $("#idc-flip").classList.toggle("flipped");
+  $("#idc-flip").onclick = t; $("#idc-turn").onclick = t;
+  $("#idc-print").onclick = () => printHTML(sheetsHTML([{ ...me2, qr }], idCtx, { duplex: false }));
+}
 $("#sp-user").innerHTML = `${avatar()}<div><b>${esc(student.name)}</b><small>${code}</small></div>`;
 
 /* ---------- Results detail ---------- */
@@ -219,6 +244,21 @@ $("#pay-open").onclick = openPay;
 /* ---------- Documents ---------- */
 const docCard = (i) => { const t = terms[i]; return reportCardHTML({ student: { ...student, class: t.className || student.class }, marks: t.marks, totalScore: t.totalScore, average: t.average, tier: t.tier }, { session: t.session, term: t.term, nextTerm: "", classSize: 0, qr: "" }); };
 const statementDoc = () => statementHTML(led, { code: `ST-${code.slice(3)}-${new Date().toISOString().slice(2, 10).replace(/-/g, "")}`, qr: "" });
+function examBanner() {
+  const xm = pickExam(exams, student.class); if (!xm) return "";
+  const c = termCleared(student, xm, { structures, payments, discounts });
+  return `<div class="xm-ban ${c.ok ? "open" : "shut"}"><span class="xm-ic"><i class="fas ${c.ok ? "fa-ticket" : "fa-lock"}"></i></span>
+    <div class="xm-tx"><small>Exam notice · ${esc(xm.term)}, ${esc(xm.session)}</small><b>${esc(xm.title || "Examination")}</b><p><i class="fas fa-calendar-days"></i> ${esc(period(xm))}${xm.time ? ` · report by ${esc(timeText(xm.time))}` : ""}${xm.venue ? ` · ${esc(xm.venue)}` : ""}</p>
+      ${c.ok ? "" : `<p class="xm-lock">Your exam card unlocks when the ${esc(xm.term)} fee is paid. Balance: <b>${money(c.owing)}</b></p>`}</div>
+    ${c.ok ? '<button class="btn btn-accent" data-exam type="button"><i class="fas fa-print"></i> Exam card</button>' : '<a class="btn btn-ghost" href="#fees"><i class="fas fa-wallet"></i> Pay fees</a>'}</div>`;
+}
+async function examCard() {
+  const xm = pickExam(exams, student.class); if (!xm) return;
+  if (!termCleared(student, xm, { structures, payments, discounts }).ok) return toast("Pay the term fee to unlock your exam card", "error");
+  let qr = ""; const c = examCardCode(sid, xm);
+  try { if ((await getDoc(doc(db, "verifications", c))).exists()) qr = await qrDataURL(`${VERIFY_BASE}?v=${encodeURIComponent(c)}`, 200); } catch (e) { console.warn(e); }
+  openDoc("Exam card", examSheets([{ ...student, idCode: code, qr }], xm));
+}
 const receiptDoc = (p) => buildReceipt({ receiptNo: p.receiptNo, student: p.student, studentId: p.studentId, class: p.class, method: p.method, balanceAfter: p.balanceAfter, amount: p.amount, date: p.date, session: p.session, purpose: `School fees · ${p.scope === "session" ? "Whole session " + p.session : p.term + ", " + p.session}${p.balanceAfter > 0 ? " (part payment)" : ""}` }, { register: false });
 let docHTML = "", docLandscape = false;
 async function openDoc(title, html, landscape = false) {
@@ -228,6 +268,7 @@ async function openDoc(title, html, landscape = false) {
 $("#doc-print").onclick = () => printHTML(docHTML, { landscape: docLandscape });
 
 document.addEventListener("click", async (e) => {
+  if (e.target.closest("[data-exam]")) return examCard();
   const t = e.target.closest("[data-term]"); if (t) return showTerm(+t.dataset.term);
   const c = e.target.closest("[data-card]"); if (c) { const i = +c.dataset.card; return openDoc(`Report card · ${terms[i].term}, ${terms[i].session}`, docCard(i)); }
   const cp = e.target.closest("[data-card-print]"); if (cp) return printHTML(docCard(+cp.dataset.cardPrint));
@@ -256,11 +297,20 @@ $("#logout").onclick = out; $("#logout2").onclick = out;
 
 /* ---------- Tabs ---------- */
 function route() {
-  const h = (location.hash || "#home").slice(1), tab = ["home", "results", "fees", "me"].includes(h) ? h : "home";
+  const h = (location.hash || "#home").slice(1), tab = ["home", "results", "fees", "me", ...(idcfg ? ["idcard"] : [])].includes(h) ? h : "home";
+  if (tab === "idcard") loadIdCard();
   $$(".tab").forEach((x) => x.classList.toggle("hide", x.id !== "tab-" + tab));
   $$(".sp-nav a").forEach((a) => a.classList.toggle("on", a.dataset.tab === tab));
-  document.title = `${{ home: "Home", results: "Results", fees: "Fees", me: "Profile" }[tab]} · ${state.school.name}`;
+  document.title = `${{ home: "Home", results: "Results", fees: "Fees", me: "Profile", idcard: "ID Card" }[tab]} · ${state.school.name}`;
   scrollTo({ top: 0 });
 }
 addEventListener("hashchange", route); route();
 $("#boot").classList.add("hide"); $("#sp").classList.remove("hide"); document.body.classList.add("ready");
+
+/* Guided tour (first visit, then on request) */
+{
+  const ctx = () => ({ key: `da_tour_stu_v1_${sid}`, name: student.name, hasId: !!idcfg, hasExam: !!document.querySelector(".xm-ban") });
+  const start = () => import("../tour-student.js").then((m) => m.startStudentTour(ctx()));
+  $("#tour-btn").onclick = start; $("#tour-btn2").onclick = start;
+  import("../tour-student.js").then((m) => m.maybeAutoStartStudent(ctx())).catch(() => {});
+}

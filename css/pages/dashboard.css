@@ -20,3 +20,8 @@
 .quick a i{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--blue-50);color:var(--blue);transition:.25s}
 .quick a:hover{transform:translateY(-4px) rotate(-.6deg);border-color:var(--blue);box-shadow:var(--shadow)}
 .quick a:hover i{background:var(--blue);color:#fff}
+
+.pay-ok{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:1rem 1.2rem;margin-bottom:1.1rem;border-radius:var(--r);background:linear-gradient(120deg,#0A5C38,#17A563);color:#fff;box-shadow:var(--shadow);animation:fadeUp .5s var(--ease) both}
+.pay-ok .po-ic{width:48px;height:48px;border-radius:50%;background:#fff;color:var(--ok);display:grid;place-items:center;font-size:1.6rem;flex:none}
+.pay-ok div:nth-child(2){flex:1;min-width:220px}.pay-ok b{font-family:var(--display);font-size:1.1rem}.pay-ok p{opacity:.92;font-size:.9rem;margin-top:.15rem}
+.pay-ok .po-act{display:flex;gap:.5rem;flex:none}.pay-ok .btn-ghost{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)}

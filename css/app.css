@@ -144,3 +144,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.9rem}
 .db-tour li{display:flex;gap:.45rem;align-items:center;padding:.3rem .75rem;border-radius:99px;background:rgba(255,255,255,.1)}
 .db-tour li i{font-size:.7rem;opacity:.5}.db-tour li.ok{background:#1E7B4F}.db-tour li.ok i{opacity:1}
 @media print{.demo-bar{display:none!important}}
+
+/* the Tour buttons */
+.tour-btn{display:inline-flex;align-items:center;gap:.5rem;min-height:38px;padding:0 .9rem;border-radius:999px;border:1px solid var(--line,#E3E1D8);background:#fff;color:var(--blue,#1F3C9E);font:inherit;font-weight:700;font-size:.82rem;cursor:pointer;transition:.2s}.tour-btn:hover{background:var(--blue-50,#F0F3FC)}
+.tour-btn i{color:#C48A0C}
+@media(max-width:640px){.tour-btn span{display:none}.tour-btn{width:38px;padding:0;justify-content:center}}

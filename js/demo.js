@@ -120,6 +120,8 @@ const GUIDE = {
   applications: [["Open an applicant", "click:.apr"], ["Save an admission decision", "update:applications"], ["Print a slip or letter", "print"]],
   "application-settings": [["Add a question to the form", "click:[data-act=f-add]"], ["Save the form", "set:application_config"]],
   "bulk-students": [["Download the Excel template", "click:#dl-template"], ["Import a filled-in list", "add:students"]],
+  "id-cards": [["Tick pupils and preview the sheets", "click:#b-prev"], ["Print the cards", "print"]],
+  "exam-cards": [["Set the exam dates and save", "set:exams"], ["Preview exam cards for a class", "click:#b-prev"], ["Print the cards", "print"]],
   "student-list": [["Preview a class list", "click:#b-prev"], ["Print the list", "print"]],
 };
 

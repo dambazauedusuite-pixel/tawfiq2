@@ -159,3 +159,24 @@ body{background:var(--cream)}
 .why{color:var(--red-700)!important}.proofs{margin-bottom:1rem}
 .img-stage{max-height:75vh;overflow:auto;text-align:center;background:var(--sand);border-radius:var(--r);padding:.6rem}.img-stage img{max-width:100%;height:auto;border-radius:8px}
 @media(max-width:820px){.two{grid-template-columns:1fr}.plist li{grid-template-columns:auto minmax(0,1fr)}.plist li .chip{grid-column:2;justify-self:start}.paysteps li{font-size:.68rem;flex-direction:column;text-align:center;gap:.2rem}}
+
+/* ID card tab */
+.idc-wrap{display:flex;gap:2rem;align-items:center;justify-content:center;flex-wrap:wrap;padding:2rem;background:linear-gradient(160deg,var(--blue-50),#fff)}
+.idc-wrap .idflip.big{zoom:1.35}.idc-side{max-width:320px}.idc-side h2{font-size:1.3rem;margin-bottom:.4rem}.idc-side p{color:var(--muted);margin-bottom:1rem}
+@media(max-width:640px){.idc-wrap{padding:1.2rem 0}.idc-wrap .idflip.big{zoom:1.25}}
+.idc-promo{display:flex;align-items:center;gap:.9rem;padding:.9rem 1.1rem;margin-bottom:1.1rem;border-radius:var(--r);background:linear-gradient(120deg,#0B1650,#1F3FA8);color:#fff;box-shadow:var(--shadow);transition:.2s}.idc-promo:hover{transform:translateY(-2px)}
+.idc-promo>i:first-child{font-size:1.6rem;color:#F2B632}.idc-promo span{flex:1}.idc-promo b{display:block}.idc-promo small{opacity:.8}
+
+/* Exam notice */
+.xm-ban{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:1rem 1.2rem;margin-bottom:1.1rem;border-radius:var(--r);box-shadow:var(--shadow);color:#fff}
+.xm-ban.open{background:linear-gradient(120deg,#8A5A00,#F2B632 140%)}.xm-ban.shut{background:linear-gradient(120deg,#2B2F55,#4A4F7E)}
+.xm-ic{width:48px;height:48px;border-radius:50%;background:#fff;color:#8A5A00;display:grid;place-items:center;font-size:1.3rem;flex:none}.xm-ban.shut .xm-ic{color:#4A4F7E}
+.xm-tx{flex:1;min-width:210px}.xm-tx small{text-transform:uppercase;letter-spacing:.14em;font-weight:800;font-size:.68rem;opacity:.85}.xm-tx b{display:block;font-family:var(--display);font-size:1.15rem;margin:.1rem 0}.xm-tx p{font-size:.88rem;opacity:.95}.xm-tx p i{margin-right:.35rem}
+.xm-lock{margin-top:.4rem;background:rgba(0,0,0,.22);display:inline-block;padding:.3rem .7rem;border-radius:99px}
+.xm-ban .btn-ghost{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)}
+
+/* Tour buttons */
+.sp-side .tour-btn{width:calc(100% - 2rem);margin:0 1rem .6rem;justify-content:center;background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)}.sp-side .tour-btn:hover{background:rgba(255,255,255,.2)}.sp-side .tour-btn i{color:#F2B632}
+.sp-top{gap:.5rem}.sp-top .sp-iconbtn{margin-left:0}#tour-btn2{margin-left:auto}
+@media(max-width:640px){.sp-side .tour-btn span{display:inline}}
+.tour-btn{display:inline-flex;align-items:center;gap:.5rem;min-height:40px;padding:0 .9rem;border-radius:999px;border:1px solid rgba(255,255,255,.25);font:inherit;font-weight:700;font-size:.85rem;cursor:pointer}
