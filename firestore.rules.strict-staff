@@ -25,9 +25,17 @@ service cloud.firestore {
       allow write: if isPlatformAdmin();
     }
     match /upgrade_requests/{id} {
-      allow create: if isStaff() && request.resource.data.uid == request.auth.uid && request.resource.data.status == 'pending';
+      // A school places an order (it must start as 'ordered' or, for older clients, 'pending')
+      allow create: if isStaff() && request.resource.data.uid == request.auth.uid && request.resource.data.status in ['ordered', 'pending'];
       allow read: if isPlatformAdmin() || (isStaff() && resource.data.uid == request.auth.uid);
-      allow update, delete: if isPlatformAdmin();
+      // The school can only attach its payment receipt (-> 'pending') or tick off the "payment verified" notice. It can never approve.
+      allow update: if isPlatformAdmin()
+        || (isStaff() && resource.data.uid == request.auth.uid && (
+             (resource.data.status in ['ordered', 'rejected', 'pending'] && request.resource.data.status == 'pending'
+               && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'receipt', 'senderName', 'reference', 'paidOn', 'note', 'sentAt', 'adminNote']))
+          || (resource.data.status == 'approved' && request.resource.data.status == 'approved'
+               && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seen']))));
+      allow delete: if isPlatformAdmin() || (isStaff() && resource.data.uid == request.auth.uid && resource.data.status == 'ordered');   // a school can cancel an unpaid order
     }
 
     // ---- Public (limited) ----
@@ -110,6 +118,7 @@ service cloud.firestore {
     // ---- Staff only ----
     match /subjects/{id}       { allow read, write: if isStaff(); }
     match /timetable/{id}      { allow read, write: if isStaff(); }
+    match /exams/{id}          { allow read: if signedIn(); allow write: if isStaff(); }   // pupils read the exam notice; only staff change it
     match /recycle_bin/{id}    { allow read, write: if isStaff(); }
   }
 }

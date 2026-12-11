@@ -96,3 +96,18 @@ A locked function offers **Try the demo**. The demo runs on sample pupils kept i
 - A student sends the amount, date and a photo of the bank receipt. It stays **pending** and does not change the fee balance.
 - **Payment Proofs** (Administration menu): open the receipt picture, then **Approve** (this records the payment and creates the normal receipt) or **Reject** with a reason the student can read. The dashboard shows a notice when payments are waiting.
 - Publish the new `firestore.rules` (it adds `payment_proofs`).
+
+## Ordering functions (invoice and receipt)
+A school picks locked functions on **Upgrade**, reviews the total, and places an order. It then prints an A4 invoice from Abu-Abdurrahman CodeVerge Technology (with a QR code), pays into the platform account, and sends its bank receipt. The platform administrator reviews the order under **Payment receipts** and approves it. That enables the functions, issues receipt number CVR-..., and shows a "Payment successful and verified" notice on the school dashboard with a printable A4 receipt. Publish the updated `firestore.rules` (the `upgrade_requests` rules changed).
+
+## Student ID cards
+**ID Cards** (staff) prints double-sided cards, 3.4 in tall by 2.2 in wide, nine to an A4 sheet (fronts, then backs lined up for two-sided printing). Each card has a QR code that opens the verification page. **Settings on that page** set the "valid until" date and whether pupils can see and print their own card. Pupils then get an **ID Card** tab in the student portal. The function is the platform function "Student ID Cards": check its price in the platform console under Functions.
+
+## Exam cards
+**Exam Cards** (staff) sets the exam dates, time, venue, rules and a date and time for every subject of each class. Saving with "Announce to pupils" ticked shows an exam notice on each pupil's home page and registers a QR code for every pupil. A pupil's card unlocks only when the exam term's fee is paid (a whole-session payment covers every term; a term with no fee set needs nothing). Staff print or preview cards for a class, two A5 cards per A4 sheet. Pupils who haven't paid are skipped unless "Include pupils who have not paid" is ticked. Publish the updated `firestore.rules` (new `exams` collection).
+
+## Guided tour (v9)
+- Staff: 15-step tour, starts once on the first dashboard visit; replay with the **Tour** button in the top bar.
+- Students: 9–10 step tour on the student portal; replay with **Take the tour** (sidebar) or the route icon (phone top bar).
+- Files: `js/tour.js` (engine), `js/tour-staff.js`, `js/tour-student.js`, `css/tour.css`.
+- Progress is stored per user in localStorage (`da_tour_staff_v1_<uid>`, `da_tour_stu_v1_<studentId>`). Set `localStorage.da_tour_off="1"` to disable auto-start.
